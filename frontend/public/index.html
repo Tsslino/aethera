@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aethera • Plataforma de Identidades e Benefícios Corporativos</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">AETHERA</span>
+        <span class="brand-tagline">Corporate Benefits SaaS</span>
+      </div>
+      <nav class="nav">
+        <button data-tab="institucional" class="nav-btn active">Início</button>
+        <button data-tab="solicitar" class="nav-btn highlight-btn">Solicitar Benefício</button>
+        <button data-tab="carteirinha" class="nav-btn">Minha Carteirinha</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 1. HOME / INSTITUCIONAL (ESTILO STARTUP SAAS) -->
+    <section id="tab-institucional" class="tab-panel active">
+      <div class="hero-saas">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span> PLATAFORMA INTELIGENTE DE BENEFÍCIOS
+        </div>
+        <h1>Identidades corporativas e descontos exclusivos sem burocracia</h1>
+        <p class="hero-subtitle">
+          O <strong>Aethera</strong> valida o seu vínculo profissional em segundos e emite sua carteirinha digital com QR Code seguro para uso direto nos estabelecimentos parceiros.
+        </p>
+        <div class="hero-cta-group">
+          <button class="btn primary-glow" onclick="switchTab('solicitar')">
+            Emitir Minha Carteirinha Grátis →
+          </button>
+          <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener" class="btn whatsapp-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.299.434 2.503 1.171 3.469l-.77 2.81 2.879-.755c.928.583 2.016.91 3.188.911 3.18 0 5.767-2.586 5.768-5.766.001-3.181-2.586-5.767-5.768-5.767zm0 10.373c-1.026 0-1.99-.292-2.813-.799l-.201-.124-2.091.548.558-2.039-.136-.217c-.571-.913-.873-1.97-.872-3.064.001-3.08 2.506-5.585 5.586-5.585 3.079 0 5.584 2.505 5.585 5.585 0 3.08-2.506 5.585-5.586 5.585z"/></svg>
+            Falar no WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <!-- GRID DE RECURSOS DA STARTUP -->
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Validação Segura</h3>
+          <p>Checagem de comprovantes no servidor com verificação de integridade digital. Zero exposição de dados sensíveis.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h3>Carteirinha Mobile-First</h3>
+          <p>Crachá digital otimizado para abertura instantânea na tela do celular na hora da compra.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>QR Code Dinâmico</h3>
+          <p>Leitura via câmera de qualquer smartphone pelo atendente com validação em tempo real.</p>
+        </div>
+      </div>
+
+      <!-- PASSO A PASSO -->
+      <div class="how-it-works card">
+        <h2>Como funciona o benefício</h2>
+        <div class="steps-row">
+          <div class="step">
+            <span class="step-num">01</span>
+            <h4>Preencha o Form</h4>
+            <p>Informe seus dados profissionais e anexe seu comprovante de vínculo.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">02</span>
+            <h4>Análise Rápida</h4>
+            <p>Nosso sistema processa sua elegibilidade junto à empresa parceira.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">03</span>
+            <h4>Acesse e Use</h4>
+            <p>Receba suas credenciais e mostre seu QR Code na hora do pagamento.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARROSSEL / PARCEIROS COM LOGOTIPO PEQUENO -->
+      <div class="partners-section card">
+        <span class="partners-title">REDE DE ESTABELECIMENTOS E EMPRESAS PARCEIRAS</span>
+        <div class="partners-carousel">
+          <div class="partner-logo-item highlight-partner">
+            <span class="partner-icon">🍱</span>
+            <span class="partner-name">Zhou Restaurante</span>
+            <span class="partner-perk">10% OFF</span>
+          </div>
+          <div class="partner-logo-item">
+            <span class="partner-icon">💻</span>
+            <span class="partner-name">TechFloripa Soluções</span>
+          </div>
+          <div class="partner-logo-item">
+            <span class="partner-icon">🚚</span>
+            <span class="partner-name">Catarina Logística</span>
+          </div>
+          <div class="partner-logo-item">
+            <span class="partner-icon">🎨</span>
+            <span class="partner-name">Estúdio Design Ilha</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FORMULÁRIO DE SOLICITAÇÃO REDESENHADO -->
+    <section id="tab-solicitar" class="tab-panel">
+      <div class="card form-card-saas">
+        <div class="form-header">
+          <span class="form-badge">CADASTRO GRATUITO</span>
+          <h2>Solicitar Benefício de Desconto</h2>
+          <p class="muted">Preencha os dados da sua empresa e anexe o comprovante corporativo para emitir sua carteirinha digital.</p>
+        </div>
+
+        <form id="request-form" enctype="multipart/form-data">
+          <div class="form-step-box">
+            <span class="step-label">Passo 1: Seus Dados</span>
+            <div class="field">
+              <label for="fullName">Nome Completo *</label>
+              <input id="fullName" name="fullName" type="text" required placeholder="Ex.: Mariana Silva Souza" />
+            </div>
+            <div class="field">
+              <label for="email">E-mail Profissional ou Pessoal *</label>
+              <input id="email" name="email" type="email" required placeholder="Ex.: mariana@empresa.com.br" />
+            </div>
+          </div>
+
+          <div class="form-step-box">
+            <span class="step-label">Passo 2: Empresa Vinculada</span>
+            <div class="field">
+              <label for="companyName">Nome da Empresa onde você trabalha *</label>
+              <input id="companyName" name="companyName" type="text" required placeholder="Ex.: TechFloripa Soluções" />
+            </div>
+            <div class="field">
+              <label for="headcountRange">Tamanho da Empresa (Nº de funcionários) *</label>
+              <select id="headcountRange" name="headcountRange" required>
+                <option value="">Selecione a faixa do quadro corporativo</option>
+                <option value="1 a 9">1 a 9 colaboradores</option>
+                <option value="10 a 49">10 a 49 colaboradores</option>
+                <option value="100+">100+ colaboradores</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-step-box">
+            <span class="step-label">Passo 3: Validação de Vínculo</span>
+            <div class="field">
+              <label for="proof">Comprovante de Vínculo (Crachá, Holerite ou Contrato) *</label>
+              <div class="file-upload-dropzone">
+                <input id="proof" name="proof" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
+                <div class="dropzone-text">
+                  <span class="upload-icon">📄</span>
+                  <strong>Clique para selecionar o arquivo</strong>
+                  <small>Formatos aceitos: PDF, JPG ou PNG (até 5 MB)</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn primary-glow submit-saas-btn">
+            Enviar para Análise Automatizada →
+          </button>
+        </form>
+
+        <div id="request-feedback" class="feedback"></div>
+
+        <div class="support-callout">
+          Dúvidas no preenchimento?
+          <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener">
+            Fale com nosso Suporte via WhatsApp (48) 98814-0772
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ÁREA DA CARTEIRINHA E LOGIN DO COLABORADOR -->
+    <section id="tab-carteirinha" class="tab-panel">
+      <div id="member-login-box" class="card form-card-saas">
+        <div class="form-header">
+          <span class="form-badge">ÁREA DO MEMBRO</span>
+          <h2>Acessar Minha Carteirinha</h2>
+          <p class="muted">Entre com o e-mail e a senha que enviamos após a aprovação da sua solicitação.</p>
+        </div>
+
+        <form id="member-login-form">
+          <div class="field">
+            <label for="member-email">E-mail Cadastrado</label>
+            <input id="member-email" type="email" required placeholder="seuemail@empresa.com" />
+          </div>
+          <div class="field">
+            <label for="member-password">Senha</label>
+            <input id="member-password" type="password" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn primary-glow full-btn">Entrar na Carteirinha</button>
+        </form>
+        <div id="member-login-feedback" class="feedback"></div>
+      </div>
+
+      <div id="member-card-area" class="hidden">
+        <div id="must-change-pw-box" class="card form-card-saas hidden">
+          <h3>Primeiro Acesso: Atualize sua Senha</h3>
+          <p class="muted">Por segurança, crie uma senha pessoal forte (mínimo 8 caracteres, 1 maiúscula e 1 número).</p>
+          <form id="change-pw-form">
+            <div class="field">
+              <label for="current-pw">Senha Temporária Atual</label>
+              <input id="current-pw" type="password" required />
+            </div>
+            <div class="field">
+              <label for="new-pw">Nova Senha Pessoal</label>
+              <input id="new-pw" type="password" required />
+            </div>
+            <button type="submit" class="btn primary-glow">Salvar Nova Senha</button>
+          </form>
+          <div id="pw-feedback" class="feedback"></div>
+        </div>
+
+        <div class="digital-card-container">
+          <div class="digital-card">
+            <div class="digital-card-top">
+              <div>
+                <span class="tag">AETHERA • BENEFÍCIOS</span>
+                <h2 id="dc-name">—</h2>
+                <p id="dc-company">—</p>
+              </div>
+              <div class="discount-pill">10% OFF</div>
+            </div>
+            <div class="digital-card-meta">
+              <div><small>IDENTIFICAÇÃO</small><strong id="dc-number">—</strong></div>
+              <div><small>VALIDADE</small><strong id="dc-expires">—</strong></div>
+              <div><small>STATUS</small><strong id="dc-status">—</strong></div>
+            </div>
+            <div class="qr-box">
+              <canvas id="qr-canvas" width="180" height="180"></canvas>
+              <small id="dc-token-hint">Apresente este QR Code na hora do pagamento</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions-center">
+          <button class="btn ghost" onclick="logoutSession()">Sair da Conta</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TELA RÁPIDA DE CONSULTA DE QR CODE (VIA URL ESCANEADA NO CELULAR) -->
+    <section id="tab-caixa-direct" class="tab-panel">
+      <div class="card form-card-saas">
+        <h2>Validação de QR Code no Servidor</h2>
+        <div id="cashier-result" class="cashier-result"></div>
+      </div>
+    </section>
+
+    <!-- 5. PAINEL ADMIN OCULTO (ACESSÍVEL APENAS VIA ROTAS PRIVADAS/ADMIN) -->
+    <section id="tab-admin" class="tab-panel">
+      <div id="admin-login-box" class="card form-card-saas">
+        <div class="form-header">
+          <span class="form-badge">ACESSO RESTRITO AETHERA</span>
+          <h2>Painel Administrativo Interno</h2>
+          <p class="muted">Ambiente reservado para gestão do sistema.</p>
+        </div>
+        <form id="admin-login-form">
+          <div class="field">
+            <label for="admin-email">E-mail do Gestor</label>
+            <input id="admin-email" type="email" value="gestor@zhourestaurante.com.br" required />
+          </div>
+          <div class="field">
+            <label for="admin-password">Senha</label>
+            <input id="admin-password" type="password" value="ZhouAdmin#2026!" required />
+          </div>
+          <button type="submit" class="btn primary-glow full-btn">Autenticar Gestão</button>
+        </form>
+        <div id="admin-login-feedback" class="feedback"></div>
+      </div>
+
+      <div id="admin-dashboard" class="hidden">
+        <div class="admin-header">
+          <h2>Painel de Operações Aethera</h2>
+          <button class="btn ghost" onclick="logoutSession()">Sair da Operação</button>
+        </div>
+
+        <div class="card">
+          <h3>Solicitações Recebidas</h3>
+          <div id="admin-requests-list" class="stack"></div>
+        </div>
+
+        <div class="card">
+          <h3>Empresas Parceiras (Whitelist)</h3>
+          <form id="add-company-form" class="inline-form">
+            <input id="company-input-name" type="text" placeholder="Nome da empresa" required />
+            <select id="company-input-range" required>
+              <option value="1 a 9">1 a 9</option>
+              <option value="10 a 49">10 a 49</option>
+              <option value="100+">100+</option>
+            </select>
+            <button type="submit" class="btn primary-glow">Cadastrar Empresa</button>
+          </form>
+          <div id="admin-companies-list" class="stack"></div>
+        </div>
+
+        <div class="card">
+          <h3>Carteirinhas Emitidas</h3>
+          <div id="admin-cards-list" class="stack"></div>
+        </div>
+
+        <div class="card">
+          <h3>Audit Log do Servidor</h3>
+          <div id="admin-audit-list" class="audit-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTÃO FLUTUANTE DE WHATSAPP -->
+  <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener" class="whatsapp-float-btn" title="Suporte Aethera via WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.299.434 2.503 1.171 3.469l-.77 2.81 2.879-.755c.928.583 2.016.91 3.188.911 3.18 0 5.767-2.586 5.768-5.766.001-3.181-2.586-5.767-5.768-5.767zm0 10.373c-1.026 0-1.99-.292-2.813-.799l-.201-.124-2.091.548.558-2.039-.136-.217c-.571-.913-.873-1.97-.872-3.064.001-3.08 2.506-5.585 5.586-5.585 3.079 0 5.584 2.505 5.585 5.585 0 3.08-2.506 5.585-5.586 5.585z"/></svg>
+  </a>
+
+  <!-- RODAPÉ COMPLETO DE STARTUP -->
+  <footer class="footer-saas">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark">AETHERA</span>
+        <p>Tecnologia em validação de identidades corporativas e benefícios inteligentes.</p>
+      </div>
+      <div class="footer-security">
+        <span class="security-badge">🔒 Dados Criptografados e Protegidos</span>
+        <p>Armazenamos todos os dados com total segurança, privacidade e conformidade estrita.</p>
+      </div>
+      <div class="footer-contact">
+        <strong>Suporte ao Cliente:</strong>
+        <p>WhatsApp: <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener">(48) 98814-0772</a></p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 Aethera Inc. Todos os direitos reservados e exclusivos.</p>
+      <a href="#admin" onclick="switchTab('admin')" class="admin-hidden-link">Gestão Reservada</a>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

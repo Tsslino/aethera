@@ -1,0 +1,59 @@
+import { Request, Response, NextFunction } from 'express';
+import { pool, sessions, UserAccount, UserRole } from '../db/database';
+
+export interface AuthedRequest extends Request {
+  authUser?: UserAccount;
+  sessionToken?: string;
+}
+
+export function extractToken(req: Request): string | null {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+  const cookieHeader = req.headers.cookie;
+  if (cookieHeader) {
+    const match = cookieHeader.match(/(?:^|;\s*)aethera_session=([^;]+)/);
+    if (match) return decodeURIComponent(match[1]);
+  }
+  return null;
+}
+
+export async function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
+  try {
+    const token = extractToken(req);
+    if (!token) {
+      return res.status(401).json({ error: 'Autenticação obrigatória.' });
+    }
+
+    const session = sessions.get(token);
+    if (!session || session.expiresAt < Date.now()) {
+      if (session) sessions.delete(token);
+      return res.status(401).json({ error: 'Sessão inválida ou expirada.' });
+    }
+
+    const result = await pool.query<UserAccount>(
+      'SELECT id, full_name, email, password_hash, role, must_change_password, created_at FROM users WHERE id = $1',
+      [session.userId]
+    );
+    const user = result.rows[0];
+    if (!user) {
+      return res.status(401).json({ error: 'Usuário não encontrado.' });
+    }
+
+    req.authUser = user;
+    req.sessionToken = token;
+    return next();
+  } catch {
+    return res.status(500).json({ error: 'Erro ao validar sessão.' });
+  }
+}
+
+export function requireRole(...roles: UserRole[]) {
+  return (req: AuthedRequest, res: Response, next: NextFunction) => {
+    if (!req.authUser || !roles.includes(req.authUser.role)) {
+      return res.status(403).json({ error: 'Acesso negado para este perfil.' });
+    }
+    return next();
+  };
+}

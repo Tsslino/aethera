@@ -111,7 +111,9 @@ export const pool = new Pool({
 
 export const sessions = new Map<string, SessionRecord>();
 
-export async function initDatabase(): Promise<void> {
+let initPromise: Promise<void> | null = null;
+
+async function runInitDatabase(): Promise<void> {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
       id VARCHAR(64) PRIMARY KEY,
@@ -183,19 +185,21 @@ export async function initDatabase(): Promise<void> {
     )
   `);
 
-  const existingAdmin = await pool.query('SELECT id FROM users WHERE email = $1', [ENV.ADMIN_EMAIL]);
-  if (existingAdmin.rowCount === 0) {
-    await pool.query(
-      `INSERT INTO users (id, full_name, email, password_hash, role, must_change_password, created_at)
-       VALUES ($1, $2, $3, $4, 'admin', FALSE, $5)`,
-      [
-        'usr_admin_zhou',
-        'Gestor Zhou Restaurante',
-        ENV.ADMIN_EMAIL,
-        hashPassword(ENV.ADMIN_PASSWORD),
-        new Date().toISOString()
-      ]
-    );
+  if (ENV.ADMIN_EMAIL && ENV.ADMIN_PASSWORD) {
+    const existingAdmin = await pool.query('SELECT id FROM users WHERE email = $1', [ENV.ADMIN_EMAIL]);
+    if (existingAdmin.rowCount === 0) {
+      await pool.query(
+        `INSERT INTO users (id, full_name, email, password_hash, role, must_change_password, created_at)
+         VALUES ($1, $2, $3, $4, 'admin', FALSE, $5)`,
+        [
+          'usr_admin_zhou',
+          'Gestor Zhou Restaurante',
+          ENV.ADMIN_EMAIL,
+          hashPassword(ENV.ADMIN_PASSWORD),
+          new Date().toISOString()
+        ]
+      );
+    }
   }
 
   const initialCompanies: Array<{ name: string; headcountRange: HeadcountRange }> = [
@@ -215,4 +219,14 @@ export async function initDatabase(): Promise<void> {
       );
     }
   }
+}
+
+export async function initDatabase(): Promise<void> {
+  if (!initPromise) {
+    initPromise = runInitDatabase().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
 }

@@ -1,10 +1,10 @@
 {
-  "buildCommand": "cd backend && npm install && node ./node_modules/typescript/bin/tsc",
-  "outputDirectory": "frontend/public",
+  "buildCommand": "npm install && ./node_modules/.bin/tsc",
+  "outputDirectory": "../frontend/public",
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "backend/src/server.ts"
+      "destination": "src/server.ts"
     }
   ]
 }

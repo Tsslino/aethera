@@ -1,5 +1,6 @@
-{
-  "buildCommand": "npm install && ./node_modules/.bin/tsc",
+﻿{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npx tsc",
   "outputDirectory": "../frontend/public",
   "rewrites": [
     {

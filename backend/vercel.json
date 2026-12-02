@@ -1,11 +1,5 @@
-﻿{
+{
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npx tsc",
-  "outputDirectory": "../frontend/public",
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "src/server.ts"
-    }
-  ]
+  "outputDirectory": "../frontend/public"
 }

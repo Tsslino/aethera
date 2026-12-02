@@ -91,20 +91,40 @@ export function verifyPassword(plain: string, stored: string): boolean {
   return crypto.timingSafeEqual(keyBuf, derivedBuf);
 }
 
+function getDsqlCredentials() {
+  const accessKeyId = (process.env.AWS_ACCESS_KEY_ID || ENV.AWS_ACCESS_KEY_ID || '').trim();
+  const secretAccessKey = (process.env.AWS_SECRET_ACCESS_KEY || ENV.AWS_SECRET_ACCESS_KEY || '').trim();
+  const sessionToken = (process.env.AWS_SESSION_TOKEN || '').trim();
+
+  if (!accessKeyId || !secretAccessKey) {
+    return undefined;
+  }
+
+  return sessionToken
+    ? { accessKeyId, secretAccessKey, sessionToken }
+    : { accessKeyId, secretAccessKey };
+}
+
+const dsqlHost = ENV.DSQL_HOST.trim();
+const dsqlRegion = ENV.AWS_REGION.trim();
+const dsqlUser = ENV.DSQL_DB_USER.trim();
+const dsqlCredentials = getDsqlCredentials();
+
 const signer = new DsqlSigner({
-  hostname: ENV.DSQL_HOST,
-  region: ENV.AWS_REGION
+  hostname: dsqlHost,
+  region: dsqlRegion,
+  ...(dsqlCredentials ? { credentials: dsqlCredentials } : {})
 });
 
 export const pool = new Pool({
-  host: ENV.DSQL_HOST,
+  host: dsqlHost,
   port: ENV.DSQL_PORT,
-  database: ENV.DSQL_DB_NAME,
-  user: ENV.DSQL_DB_USER,
+  database: ENV.DSQL_DB_NAME.trim(),
+  user: dsqlUser,
   ssl: { rejectUnauthorized: true },
   max: 10,
   password: async () => {
-    const isAdmin = ENV.DSQL_DB_USER === 'admin';
+    const isAdmin = dsqlUser === 'admin';
     return isAdmin ? await signer.getDbConnectAdminAuthToken() : await signer.getDbConnectAuthToken();
   }
 });

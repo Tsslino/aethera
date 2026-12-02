@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm install && ./node_modules/.bin/tsc",
+  "outputDirectory": "../frontend/public",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "src/server.ts"
+    }
+  ]
+}

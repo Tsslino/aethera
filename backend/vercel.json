@@ -1,4 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npx tsc"
+  "buildCommand": "npx tsc",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/dist/server.js" },
+    { "source": "/(.*)", "destination": "/dist/server.js" }
+  ]
 }

@@ -9,13 +9,22 @@ export interface AuthedRequest extends Request {
 export function extractToken(req: Request): string | null {
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    return authHeader.slice(7).trim();
+    const token = authHeader.slice(7).trim();
+    return token.length > 0 ? token : null;
   }
+
   const cookieHeader = req.headers.cookie;
   if (cookieHeader) {
     const match = cookieHeader.match(/(?:^|;\s*)aethera_session=([^;]+)/);
-    if (match) return decodeURIComponent(match[1]);
+    if (match) {
+      try {
+        return decodeURIComponent(match[1]).trim() || null;
+      } catch {
+        return match[1].trim() || null;
+      }
+    }
   }
+
   return null;
 }
 
@@ -38,13 +47,15 @@ export async function requireAuth(req: AuthedRequest, res: Response, next: NextF
     );
     const user = result.rows[0];
     if (!user) {
+      sessions.delete(token);
       return res.status(401).json({ error: 'Usuário não encontrado.' });
     }
 
     req.authUser = user;
     req.sessionToken = token;
     return next();
-  } catch {
+  } catch (err) {
+    console.error('[REQUIRE AUTH ERROR]:', err);
     return res.status(500).json({ error: 'Erro ao validar sessão.' });
   }
 }

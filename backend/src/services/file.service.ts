@@ -31,17 +31,31 @@ export function detectRealFileType(buffer: Buffer): { ext: '.pdf' | '.jpg' | '.p
   return null;
 }
 
-export function saveProofSecurely(buffer: Buffer): { storedFileName: string; mimeType: string } {
+function resolveBaseDir(baseDir?: string): string {
+  if (baseDir && baseDir.trim().length > 0) {
+    return baseDir.trim();
+  }
+  if (process.env.VERCEL) {
+    return path.resolve('/tmp', 'aethera-proofs');
+  }
+  return ENV.PROOFS_DIR;
+}
+
+export function saveProofSecurely(
+  buffer: Buffer,
+  baseDir?: string
+): { storedFileName: string; mimeType: string } {
   const realType = detectRealFileType(buffer);
   if (!realType) {
     throw new Error('INVALID_FILE_SIGNATURE');
   }
 
-  fs.mkdirSync(ENV.PROOFS_DIR, { recursive: true });
+  const targetDir = resolveBaseDir(baseDir);
+  fs.mkdirSync(targetDir, { recursive: true });
   const storedFileName = `${crypto.randomBytes(16).toString('hex')}${realType.ext}`;
-  const fullPath = path.join(ENV.PROOFS_DIR, storedFileName);
+  const fullPath = path.join(targetDir, storedFileName);
 
-  const resolvedBase = path.resolve(ENV.PROOFS_DIR);
+  const resolvedBase = path.resolve(targetDir);
   const resolvedTarget = path.resolve(fullPath);
   if (!resolvedTarget.startsWith(resolvedBase + path.sep)) {
     throw new Error('INVALID_PATH');
@@ -51,13 +65,14 @@ export function saveProofSecurely(buffer: Buffer): { storedFileName: string; mim
   return { storedFileName, mimeType: realType.mime };
 }
 
-export function resolveProofPath(storedFileName: string): string {
+export function resolveProofPath(storedFileName: string, baseDir?: string): string {
   const safeName = path.basename(storedFileName);
   if (safeName !== storedFileName || !/^[a-f0-9]{32}\.(pdf|jpg|png)$/.test(safeName)) {
     throw new Error('INVALID_FILENAME');
   }
-  const fullPath = path.resolve(ENV.PROOFS_DIR, safeName);
-  const basePath = path.resolve(ENV.PROOFS_DIR);
+  const targetDir = resolveBaseDir(baseDir);
+  const fullPath = path.resolve(targetDir, safeName);
+  const basePath = path.resolve(targetDir);
   if (!fullPath.startsWith(basePath + path.sep)) {
     throw new Error('PATH_TRAVERSAL');
   }

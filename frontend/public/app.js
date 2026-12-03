@@ -17,6 +17,15 @@ function setToken(token) {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 function switchTab(tabName) {
   document.querySelectorAll('.nav-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.tab === tabName);
@@ -29,9 +38,20 @@ function switchTab(tabName) {
   if (tabName === 'admin') loadAdminOverview();
 }
 
+async function apiFetch(url, options = {}) {
+  const headers = Object.assign({}, options.headers || {});
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(url, Object.assign({}, options, { headers }));
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
 async function verifyQrFromUrl(qrToken) {
   switchTab('caixa-direct');
   const box = document.getElementById('cashier-result');
+  if (!box) return;
+
   box.className = 'cashier-result';
   box.innerHTML = '<p>Validando carteirinha no servidor...</p>';
 
@@ -53,67 +73,11 @@ async function verifyQrFromUrl(qrToken) {
   }
 }
 
-window.addEventListener('load', () => {
-  const params = new URLSearchParams(window.location.search);
-  const qrParam = params.get('qr');
-  if (qrParam) {
-    verifyQrFromUrl(qrParam.trim());
-    return;
-  }
-
-  const hash = window.location.hash.replace('#', '');
-  if (hash === 'admin') switchTab('admin');
-
-  const fileInput = document.getElementById('proof');
-  if (fileInput) {
-    fileInput.addEventListener('change', (e) => {
-      const dropzoneText = document.querySelector('.dropzone-text strong');
-      if (dropzoneText && e.target.files.length > 0) {
-        dropzoneText.textContent = `Arquivo selecionado: ${e.target.files[0].name}`;
-      }
-    });
-  }
-});
-
-document.querySelectorAll('.nav-btn').forEach((btn) => {
-  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-});
-
-async function apiFetch(url, options = {}) {
-  const headers = Object.assign({}, options.headers || {});
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(url, Object.assign({}, options, { headers }));
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, data };
-}
-
-document.getElementById('request-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const fb = document.getElementById('request-feedback');
-  fb.textContent = 'Enviando dados e inspecionando comprovante no servidor...';
-  fb.className = 'feedback';
-
-  const formData = new FormData(e.target);
-  const res = await fetch('/api/requests', { method: 'POST', body: formData });
-  const data = await res.json().catch(() => ({}));
-
-  if (!res.ok) {
-    fb.textContent = data.error || 'Falha ao enviar solicitação.';
-    fb.className = 'feedback err';
-    return;
-  }
-
-  e.target.reset();
-  const dropzoneText = document.querySelector('.dropzone-text strong');
-  if (dropzoneText) dropzoneText.textContent = 'Clique para selecionar o arquivo';
-
-  fb.textContent = `Solicitação registrada com sucesso (ID: ${data.request.id}). Status atual: ${data.request.status}. Você receberá um e-mail em breve.`;
-  fb.className = 'feedback ok';
-});
-
 function renderTokenMatrix(canvas, tokenText) {
+  if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -151,114 +115,225 @@ function renderTokenMatrix(canvas, tokenText) {
   }
 }
 
-document.getElementById('member-login-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const fb = document.getElementById('member-login-feedback');
-  const { ok, data } = await apiFetch('/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email: document.getElementById('member-email').value,
-      password: document.getElementById('member-password').value
-    })
-  });
-  if (!ok) {
-    fb.textContent = data.error || 'Erro ao entrar.';
-    fb.className = 'feedback err';
+// Inicialização da Página
+window.addEventListener('load', () => {
+  const params = new URLSearchParams(window.location.search);
+  const qrParam = params.get('qr');
+  if (qrParam) {
+    verifyQrFromUrl(qrParam.trim());
     return;
   }
-  setToken(data.token);
-  fb.textContent = '';
-  loadMemberCard();
-});
 
-document.getElementById('change-pw-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const fb = document.getElementById('pw-feedback');
-  const { ok, data } = await apiFetch('/api/auth/change-password', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      currentPassword: document.getElementById('current-pw').value,
-      newPassword: document.getElementById('new-pw').value
-    })
-  });
-  if (!ok) {
-    fb.textContent = data.error || 'Falha ao trocar senha.';
-    fb.className = 'feedback err';
-    return;
+  const hash = window.location.hash.replace('#', '');
+  if (hash === 'admin') switchTab('admin');
+
+  const fileInput = document.getElementById('proof');
+  if (fileInput) {
+    fileInput.addEventListener('change', (e) => {
+      const dropzoneText = document.querySelector('.dropzone-text strong');
+      if (dropzoneText && e.target.files.length > 0) {
+        dropzoneText.textContent = `Arquivo selecionado: ${e.target.files[0].name}`;
+      }
+    });
   }
-  fb.textContent = data.message;
-  fb.className = 'feedback ok';
-  loadMemberCard();
 });
 
+// Navegação pelas abas
+document.querySelectorAll('.nav-btn').forEach((btn) => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+// Submit do Formulário de Solicitação
+const requestForm = document.getElementById('request-form');
+if (requestForm) {
+  requestForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('request-feedback');
+    if (fb) {
+      fb.textContent = 'Enviando dados e inspecionando comprovante no servidor...';
+      fb.className = 'feedback';
+    }
+
+    const formData = new FormData(e.target);
+    const res = await fetch('/api/requests', { method: 'POST', body: formData });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      if (fb) {
+        fb.textContent = data.error || 'Falha ao enviar solicitação.';
+        fb.className = 'feedback err';
+      }
+      return;
+    }
+
+    e.target.reset();
+    const dropzoneText = document.querySelector('.dropzone-text strong');
+    if (dropzoneText) dropzoneText.textContent = 'Clique para selecionar o arquivo';
+
+    if (fb) {
+      fb.textContent = `Solicitação registrada com sucesso (ID: ${data.request.id}). Status atual: ${data.request.status}. Você receberá um e-mail em breve.`;
+      fb.className = 'feedback ok';
+    }
+  });
+}
+
+// Login do Colaborador (Membro)
+const memberLoginForm = document.getElementById('member-login-form');
+if (memberLoginForm) {
+  memberLoginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('member-login-feedback');
+    const emailEl = document.getElementById('member-email');
+    const passwordEl = document.getElementById('member-password');
+
+    const { ok, data } = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: emailEl ? emailEl.value : '',
+        password: passwordEl ? passwordEl.value : ''
+      })
+    });
+
+    if (!ok) {
+      if (fb) {
+        fb.textContent = data.error || 'Erro ao entrar.';
+        fb.className = 'feedback err';
+      }
+      return;
+    }
+    setToken(data.token);
+    if (fb) fb.textContent = '';
+    loadMemberCard();
+  });
+}
+
+// Troca de Senha Obrigatória / Opcional
+const changePwForm = document.getElementById('change-pw-form');
+if (changePwForm) {
+  changePwForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('pw-feedback');
+    const currentPwEl = document.getElementById('current-pw');
+    const newPwEl = document.getElementById('new-pw');
+
+    const { ok, data } = await apiFetch('/api/auth/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        currentPassword: currentPwEl ? currentPwEl.value : '',
+        newPassword: newPwEl ? newPwEl.value : ''
+      })
+    });
+
+    if (!ok) {
+      if (fb) {
+        fb.textContent = data.error || 'Falha ao trocar senha.';
+        fb.className = 'feedback err';
+      }
+      return;
+    }
+    if (fb) {
+      fb.textContent = data.message;
+      fb.className = 'feedback ok';
+    }
+    loadMemberCard();
+  });
+}
+
+// Carregar Carteirinha Digital do Membro
 async function loadMemberCard() {
+  const loginBox = document.getElementById('member-login-box');
+  const cardArea = document.getElementById('member-card-area');
+
   if (!getToken()) {
-    document.getElementById('member-login-box').classList.remove('hidden');
-    document.getElementById('member-card-area').classList.add('hidden');
+    if (loginBox) loginBox.classList.remove('hidden');
+    if (cardArea) cardArea.classList.add('hidden');
     return;
   }
 
   const { ok, data } = await apiFetch('/api/cards/my-card');
   if (!ok) {
-    document.getElementById('member-login-box').classList.remove('hidden');
-    document.getElementById('member-card-area').classList.add('hidden');
+    if (loginBox) loginBox.classList.remove('hidden');
+    if (cardArea) cardArea.classList.add('hidden');
     return;
   }
 
-  document.getElementById('member-login-box').classList.add('hidden');
-  document.getElementById('member-card-area').classList.remove('hidden');
-  document.getElementById('must-change-pw-box').classList.toggle('hidden', !data.mustChangePassword);
+  if (loginBox) loginBox.classList.add('hidden');
+  if (cardArea) cardArea.classList.remove('hidden');
 
-  document.getElementById('dc-name').textContent = data.fullName;
-  document.getElementById('dc-company').textContent = `${data.companyName} (${data.headcountRange})`;
-  document.getElementById('dc-number').textContent = data.cardNumber;
-  document.getElementById('dc-expires').textContent = new Date(data.expiresAt).toLocaleDateString('pt-BR');
-  document.getElementById('dc-status').textContent = data.status.toUpperCase();
+  const mustChangeBox = document.getElementById('must-change-pw-box');
+  if (mustChangeBox) mustChangeBox.classList.toggle('hidden', !data.mustChangePassword);
+
+  const setElText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+
+  setElText('dc-name', data.fullName);
+  setElText('dc-company', `${data.companyName} (${data.headcountRange})`);
+  setElText('dc-number', data.cardNumber);
+  setElText('dc-expires', new Date(data.expiresAt).toLocaleDateString('pt-BR'));
+  setElText('dc-status', (data.status || '').toUpperCase());
+
   const verifyUrl = `${window.location.origin}/?qr=${data.qrToken}`;
-  document.getElementById('dc-token-hint').textContent = `Link QR: ${verifyUrl}`;
+  setElText('dc-token-hint', `Link QR: ${verifyUrl}`);
 
-  renderTokenMatrix(document.getElementById('qr-canvas'), verifyUrl);
+  const qrCanvas = document.getElementById('qr-canvas');
+  if (qrCanvas) renderTokenMatrix(qrCanvas, verifyUrl);
 }
 
-document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const fb = document.getElementById('admin-login-feedback');
-  const { ok, data } = await apiFetch('/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email: document.getElementById('admin-email').value,
-      password: document.getElementById('admin-password').value
-    })
-  });
-  if (!ok) {
-    fb.textContent = data.error || 'Falha no login administrativo.';
-    fb.className = 'feedback err';
-    return;
-  }
-  setToken(data.token);
-  fb.textContent = '';
-  loadAdminOverview();
-});
+// Login Administrativo
+const adminLoginForm = document.getElementById('admin-login-form');
+if (adminLoginForm) {
+  adminLoginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('admin-login-feedback');
+    const emailEl = document.getElementById('admin-email');
+    const passwordEl = document.getElementById('admin-password');
 
+    const { ok, data } = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: emailEl ? emailEl.value : '',
+        password: passwordEl ? passwordEl.value : ''
+      })
+    });
+
+    if (!ok) {
+      if (fb) {
+        fb.textContent = data.error || 'Falha no login administrativo.';
+        fb.className = 'feedback err';
+      }
+      return;
+    }
+    setToken(data.token);
+    if (fb) fb.textContent = '';
+    loadAdminOverview();
+  });
+}
+
+// Carregar Dados do Painel Admin
 async function loadAdminOverview() {
+  const loginBox = document.getElementById('admin-login-box');
+  const dashboard = document.getElementById('admin-dashboard');
+
   if (!getToken()) {
-    document.getElementById('admin-login-box').classList.remove('hidden');
-    document.getElementById('admin-dashboard').classList.add('hidden');
+    if (loginBox) loginBox.classList.remove('hidden');
+    if (dashboard) dashboard.classList.add('hidden');
     return;
   }
 
   const { ok, data } = await apiFetch('/api/admin/overview');
   if (!ok) {
-    document.getElementById('admin-login-box').classList.remove('hidden');
-    document.getElementById('admin-dashboard').classList.add('hidden');
+    if (loginBox) loginBox.classList.remove('hidden');
+    if (dashboard) dashboard.classList.add('hidden');
     return;
   }
 
-  document.getElementById('admin-login-box').classList.add('hidden');
-  document.getElementById('admin-dashboard').classList.remove('hidden');
+  if (loginBox) loginBox.classList.add('hidden');
+  if (dashboard) dashboard.classList.remove('hidden');
 
   renderAdminRequests(data.requests || []);
   renderAdminCompanies(data.companies || []);
@@ -268,7 +343,9 @@ async function loadAdminOverview() {
 
 function renderAdminRequests(requests) {
   const container = document.getElementById('admin-requests-list');
+  if (!container) return;
   container.innerHTML = '';
+
   if (!requests.length) {
     container.innerHTML = '<p class="muted">Nenhuma solicitação recebida até o momento.</p>';
     return;
@@ -330,7 +407,9 @@ async function viewProof(id) {
 }
 
 async function approveReq(id) {
-  const validityMonths = Number(document.getElementById(`val-${id}`).value || 12);
+  const valEl = document.getElementById(`val-${id}`);
+  const validityMonths = Number(valEl ? valEl.value : 12);
+
   const { ok, data } = await apiFetch(`/api/admin/requests/${encodeURIComponent(id)}/approve`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -370,26 +449,36 @@ async function rejectReq(id) {
   loadAdminOverview();
 }
 
-document.getElementById('add-company-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const name = document.getElementById('company-input-name').value;
-  const headcountRange = document.getElementById('company-input-range').value;
-  const { ok, data } = await apiFetch('/api/admin/companies', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, headcountRange })
+// Cadastro de Empresa
+const addCompanyForm = document.getElementById('add-company-form');
+if (addCompanyForm) {
+  addCompanyForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nameEl = document.getElementById('company-input-name');
+    const rangeEl = document.getElementById('company-input-range');
+
+    const name = nameEl ? nameEl.value : '';
+    const headcountRange = rangeEl ? rangeEl.value : '';
+
+    const { ok, data } = await apiFetch('/api/admin/companies', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, headcountRange })
+    });
+    if (!ok) {
+      alert(data.error || 'Erro ao cadastrar empresa.');
+      return;
+    }
+    e.target.reset();
+    loadAdminOverview();
   });
-  if (!ok) {
-    alert(data.error || 'Erro ao cadastrar empresa.');
-    return;
-  }
-  e.target.reset();
-  loadAdminOverview();
-});
+}
 
 function renderAdminCompanies(companies) {
   const container = document.getElementById('admin-companies-list');
+  if (!container) return;
   container.innerHTML = '';
+
   companies.forEach((c) => {
     const div = document.createElement('div');
     div.className = 'row-item';
@@ -421,7 +510,9 @@ async function toggleCompany(id, active) {
 
 function renderAdminCards(cards) {
   const container = document.getElementById('admin-cards-list');
+  if (!container) return;
   container.innerHTML = '';
+
   if (!cards.length) {
     container.innerHTML = '<p class="muted">Nenhuma carteirinha emitida ainda.</p>';
     return;
@@ -458,7 +549,9 @@ async function toggleCardStatus(id) {
 
 function renderAuditLogs(logs) {
   const container = document.getElementById('admin-audit-list');
+  if (!container) return;
   container.innerHTML = '';
+
   logs.forEach((l) => {
     const div = document.createElement('div');
     div.textContent = `[${new Date(l.createdAt).toLocaleString('pt-BR')}] ${l.action} | ${l.actor} | ${l.details}`;
@@ -471,13 +564,4 @@ async function logoutSession() {
   setToken('');
   loadMemberCard();
   loadAdminOverview();
-}
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }

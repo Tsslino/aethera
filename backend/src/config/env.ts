@@ -6,6 +6,10 @@ function trimEnv(value: string | undefined, fallback: string): string {
   return cleaned.length > 0 ? cleaned : fallback;
 }
 
+const defaultProofsDir = process.env.VERCEL
+  ? path.resolve('/tmp', 'aethera-proofs')
+  : path.resolve(__dirname, '../../storage/proofs');
+
 export const ENV = {
   PORT: Number(trimEnv(process.env.PORT, '3000')),
   NODE_ENV: trimEnv(process.env.NODE_ENV, 'development'),
@@ -20,7 +24,7 @@ export const ENV = {
   SESSION_SECRET: trimEnv(process.env.SESSION_SECRET, crypto.randomBytes(32).toString('hex')),
   ADMIN_EMAIL: trimEnv(process.env.ADMIN_EMAIL, 'gestor@zhourestaurante.com.br').toLowerCase(),
   ADMIN_PASSWORD: trimEnv(process.env.ADMIN_PASSWORD, 'ZhouAdmin#2026!'),
-  PROOFS_DIR: path.resolve(__dirname, '../../storage/proofs'),
+  PROOFS_DIR: trimEnv(process.env.PROOFS_DIR, defaultProofsDir),
   MAX_PROOF_BYTES: 5 * 1024 * 1024,
   DISCOUNT_PERCENT: 10,
   SMTP_HOST: trimEnv(process.env.SMTP_HOST, 'smtp-pulse.com'),

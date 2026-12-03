@@ -121,7 +121,7 @@ export const pool = new Pool({
   database: ENV.DSQL_DB_NAME,
   user: ENV.DSQL_DB_USER,
   ssl: { rejectUnauthorized: true },
-  max: 10,
+  max: process.env.VERCEL ? 3 : 10,
   password: async () => {
     normalizeAwsEnvCredentials();
     const isAdmin = ENV.DSQL_DB_USER === 'admin';

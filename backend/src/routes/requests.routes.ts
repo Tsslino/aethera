@@ -1,3 +1,4 @@
+import path from 'path';
 import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import multer from 'multer';
@@ -8,7 +9,6 @@ import {
   CardRequest,
   PartnerCompany,
   MemberCard,
-  AuditLog,
   UserAccount,
   hashPassword
 } from '../db/database';
@@ -28,6 +28,10 @@ export const REJECTION_REASONS = [
   'Documento cortado ou incompleto (bordas do documento foram cortadas na foto, ou faltam páginas/verso).',
   'Documento rasurado ou danificado (presença de rasuras, rasgos, plastificação danificada ou adulterações visualmente perceptíveis).'
 ] as const;
+
+const proofsBaseDir = process.env.VERCEL
+  ? path.resolve('/tmp', 'aethera-proofs')
+  : ENV.PROOFS_DIR;
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -80,7 +84,7 @@ router.post(
   validateBody(createRequestSchema),
   async (req: Request, res: Response) => {
     try {
-      const saved = saveProofSecurely(req.file!.buffer);
+      const saved = saveProofSecurely(req.file!.buffer, proofsBaseDir);
       const emailNormalized = req.body.email.toLowerCase();
 
       const existingPending = await pool.query(
@@ -150,7 +154,7 @@ router.get('/admin/overview', requireAuth, requireRole('admin'), async (_req: Au
       pool.query<CardRequest>('SELECT * FROM card_requests ORDER BY created_at DESC'),
       pool.query<PartnerCompany>('SELECT * FROM partner_companies ORDER BY created_at DESC'),
       pool.query<MemberCard>('SELECT * FROM member_cards ORDER BY issued_at DESC'),
-      pool.query<AuditLog>('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 80')
+      pool.query('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 80')
     ]);
 
     const companiesMap = new Map<string, PartnerCompany>();
@@ -236,7 +240,7 @@ router.get('/admin/requests/:id/proof', requireAuth, requireRole('admin'), async
       return res.status(404).json({ error: 'Solicitação não encontrada.' });
     }
 
-    const filePath = resolveProofPath(item.proof_file_name);
+    const filePath = resolveProofPath(item.proof_file_name, proofsBaseDir);
     await recordAudit({
       action: 'PROOF_ACCESSED',
       actor: req.authUser!.email,

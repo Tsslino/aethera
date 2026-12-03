@@ -94,6 +94,7 @@ body {
   line-height: 1.2;
   margin: 0 0 16px;
   background: linear-gradient(180deg, #ffffff, #c2d0e0);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

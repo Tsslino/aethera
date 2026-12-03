@@ -20,6 +20,16 @@ app.use(
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '64kb' }));
 
+app.use('/api', async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    await initDatabase();
+    return next();
+  } catch (err) {
+    console.error('[AETHERA DB INIT FAILED]:', err);
+    return res.status(500).json({ error: 'Falha ao inicializar o banco de dados.' });
+  }
+});
+
 const publicSubmitLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
@@ -64,13 +74,17 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   return res.status(500).json({ error: 'Erro interno no servidor.' });
 });
 
-initDatabase()
-  .then(() => {
-    app.listen(ENV.PORT, () => {
-      console.log(`Aethera Backend rodando em http://localhost:${ENV.PORT} (Aurora DSQL: ${ENV.DSQL_HOST})`);
+if (!process.env.VERCEL) {
+  initDatabase()
+    .then(() => {
+      app.listen(ENV.PORT, () => {
+        console.log(`Aethera Backend rodando em http://localhost:${ENV.PORT} (Aurora DSQL: ${ENV.DSQL_HOST})`);
+      });
+    })
+    .catch((err) => {
+      console.error('[AETHERA DB INIT FAILED]:', err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error('[AETHERA DB INIT FAILED]:', err);
-    process.exit(1);
-  });
+}
+
+export default app;

@@ -1,31 +1,31 @@
-{
-  "name": "aethera-backend",
-  "version": "1.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
-    "build": "node ./node_modules/typescript/bin/tsc",
-    "start": "node dist/server.js"
-  },
-  "dependencies": {
-    "@aws-sdk/dsql-signer": "^3.700.0",
-    "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "express-rate-limit": "^7.5.0",
-    "helmet": "^8.1.0",
-    "multer": "^1.4.5-lts.1",
-    "nodemailer": "^10.6.2",
-    "pg": "^8.13.1",
-    "zod": "^3.24.2"
-  },
-  "devDependencies": {
-    "@types/cors": "^2.8.17",
-    "@types/express": "^4.17.21",
-    "@types/multer": "^1.4.12",
-    "@types/node": "^22.20.7",
-    "@types/nodemailer": "^8.0.2",
-    "@types/pg": "^8.11.10",
-    "ts-node-dev": "^2.0.0",
-    "typescript": "^5.9.3"
-  }
+﻿{
+    "name":  "aethera-backend",
+    "version":  "1.1.0",
+    "private":  true,
+    "scripts":  {
+                    "dev":  "ts-node-dev --respawn --transpile-only src/server.ts",
+                    "build":  "node ./node_modules/typescript/bin/tsc \u0026\u0026 node -e \"const fs = require(\u0027fs\u0027); const path = require(\u0027path\u0027); const src = path.resolve(__dirname, \u0027../frontend/public\u0027); const dest = path.resolve(__dirname, \u0027dist/public\u0027); if (fs.existsSync(src)) { fs.mkdirSync(dest, { recursive: true }); fs.cpSync(src, dest, { recursive: true }); }\"",
+                    "start":  "node dist/server.js"
+                },
+    "dependencies":  {
+                         "@aws-sdk/dsql-signer":  "^3.700.0",
+                         "cors":  "^2.8.5",
+                         "express":  "^4.21.2",
+                         "express-rate-limit":  "^7.5.0",
+                         "helmet":  "^8.1.0",
+                         "multer":  "^1.4.5-lts.1",
+                         "nodemailer":  "^10.6.2",
+                         "pg":  "^8.13.1",
+                         "zod":  "^3.24.2"
+                     },
+    "devDependencies":  {
+                            "@types/cors":  "^2.8.17",
+                            "@types/express":  "^4.17.21",
+                            "@types/multer":  "^1.4.12",
+                            "@types/node":  "^22.20.7",
+                            "@types/nodemailer":  "^8.0.2",
+                            "@types/pg":  "^8.11.10",
+                            "ts-node-dev":  "^2.0.0",
+                            "typescript":  "^5.9.3"
+                        }
 }

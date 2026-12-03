@@ -1,3 +1,4 @@
+﻿import fs from 'fs';
 import path from 'path';
 import express, { Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
@@ -35,7 +36,7 @@ const publicSubmitLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Muitas solicitações enviadas. Tente novamente em alguns minutos.' }
+  message: { error: 'Muitas solicitaÃ§Ãµes enviadas. Tente novamente em alguns minutos.' }
 });
 
 const authLimiter = rateLimit({
@@ -68,7 +69,7 @@ app.get('*', (_req: Request, res: Response) => {
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err && typeof err === 'object' && 'code' in err && err.code === 'LIMIT_FILE_SIZE') {
-    return res.status(400).json({ error: 'Arquivo excede o limite máximo de 5 MB.' });
+    return res.status(400).json({ error: 'Arquivo excede o limite mÃ¡ximo de 5 MB.' });
   }
   console.error('[AETHERA INTERNAL ERROR]:', err);
   return res.status(500).json({ error: 'Erro interno no servidor.' });

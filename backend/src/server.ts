@@ -1,6 +1,6 @@
-﻿import fs from 'fs';
+import fs from 'fs';
 import path from 'path';
-import express, { Request, Response, NextFunction } from 'express';
+import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
@@ -11,8 +11,8 @@ import requestsRoutes from './routes/requests.routes';
 import cardRoutes from './routes/card.routes';
 
 const app = express();
-
 app.disable('x-powered-by');
+
 app.use(
   helmet({
     contentSecurityPolicy: false
@@ -21,7 +21,7 @@ app.use(
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '64kb' }));
 
-app.use('/api', async (_req: Request, res: Response, next: NextFunction) => {
+app.use('/api', async (_req, res, next) => {
   try {
     await initDatabase();
     return next();
@@ -61,17 +61,27 @@ app.use('/api/cards/verify', qrLimiter);
 app.use('/api', requestsRoutes);
 app.use('/api/cards', cardRoutes);
 
-// Resolução adaptativa para servir os arquivos estáticos tanto localmente quanto na Vercel
-const getFrontendDir = (): string => {
-  const localDir = path.resolve(__dirname, '../../frontend/public');
-  const bundledDir = path.resolve(__dirname, 'public');
-  return fs.existsSync(localDir) ? localDir : bundledDir;
-};
+const staticCandidates = [
+  path.resolve(__dirname, 'public'),
+  path.resolve(__dirname, '../../frontend/public'),
+  path.resolve(process.cwd(), 'dist/public'),
+  path.resolve(process.cwd(), 'backend/dist/public'),
+  path.resolve(process.cwd(), 'frontend/public')
+];
 
-const frontendDir = getFrontendDir();
-app.use(express.static(frontendDir));
+const registeredDirs = new Set<string>();
+for (const dir of staticCandidates) {
+  if (!registeredDirs.has(dir) && fs.existsSync(dir)) {
+    registeredDirs.add(dir);
+    app.use(express.static(dir));
+  }
+}
 
-app.get('*', (_req: Request, res: Response) => {
+const frontendDir =
+  Array.from(registeredDirs).find((dir) => fs.existsSync(path.join(dir, 'index.html'))) ||
+  path.resolve(__dirname, 'public');
+
+app.get('*', (_req, res) => {
   const indexPath = path.join(frontendDir, 'index.html');
   if (fs.existsSync(indexPath)) {
     return res.sendFile(indexPath);
@@ -79,7 +89,7 @@ app.get('*', (_req: Request, res: Response) => {
   return res.status(404).json({ error: 'Frontend estático não encontrado.' });
 });
 
-app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (err && typeof err === 'object' && 'code' in err && err.code === 'LIMIT_FILE_SIZE') {
     return res.status(400).json({ error: 'Arquivo excede o limite máximo de 5 MB.' });
   }

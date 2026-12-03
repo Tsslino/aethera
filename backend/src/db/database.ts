@@ -91,40 +91,40 @@ export function verifyPassword(plain: string, stored: string): boolean {
   return crypto.timingSafeEqual(keyBuf, derivedBuf);
 }
 
-function getDsqlCredentials() {
-  const accessKeyId = (process.env.AWS_ACCESS_KEY_ID || ENV.AWS_ACCESS_KEY_ID || '').trim();
-  const secretAccessKey = (process.env.AWS_SECRET_ACCESS_KEY || ENV.AWS_SECRET_ACCESS_KEY || '').trim();
-  const sessionToken = (process.env.AWS_SESSION_TOKEN || '').trim();
-
-  if (!accessKeyId || !secretAccessKey) {
-    return undefined;
+function normalizeAwsEnvCredentials(): void {
+  if (typeof process.env.AWS_ACCESS_KEY_ID === 'string') {
+    process.env.AWS_ACCESS_KEY_ID = process.env.AWS_ACCESS_KEY_ID.trim();
   }
-
-  return sessionToken
-    ? { accessKeyId, secretAccessKey, sessionToken }
-    : { accessKeyId, secretAccessKey };
+  if (typeof process.env.AWS_SECRET_ACCESS_KEY === 'string') {
+    process.env.AWS_SECRET_ACCESS_KEY = process.env.AWS_SECRET_ACCESS_KEY.trim();
+  }
+  if (typeof process.env.AWS_SESSION_TOKEN === 'string') {
+    const trimmedToken = process.env.AWS_SESSION_TOKEN.trim();
+    if (trimmedToken) {
+      process.env.AWS_SESSION_TOKEN = trimmedToken;
+    } else {
+      delete process.env.AWS_SESSION_TOKEN;
+    }
+  }
 }
 
-const dsqlHost = ENV.DSQL_HOST.trim();
-const dsqlRegion = ENV.AWS_REGION.trim();
-const dsqlUser = ENV.DSQL_DB_USER.trim();
-const dsqlCredentials = getDsqlCredentials();
+normalizeAwsEnvCredentials();
 
 const signer = new DsqlSigner({
-  hostname: dsqlHost,
-  region: dsqlRegion,
-  ...(dsqlCredentials ? { credentials: dsqlCredentials } : {})
+  hostname: ENV.DSQL_HOST,
+  region: ENV.AWS_REGION
 });
 
 export const pool = new Pool({
-  host: dsqlHost,
+  host: ENV.DSQL_HOST,
   port: ENV.DSQL_PORT,
-  database: ENV.DSQL_DB_NAME.trim(),
-  user: dsqlUser,
+  database: ENV.DSQL_DB_NAME,
+  user: ENV.DSQL_DB_USER,
   ssl: { rejectUnauthorized: true },
   max: 10,
   password: async () => {
-    const isAdmin = dsqlUser === 'admin';
+    normalizeAwsEnvCredentials();
+    const isAdmin = ENV.DSQL_DB_USER === 'admin';
     return isAdmin ? await signer.getDbConnectAdminAuthToken() : await signer.getDbConnectAuthToken();
   }
 });

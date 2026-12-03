@@ -6,19 +6,24 @@ function trimEnv(value: string | undefined, fallback: string): string {
   return cleaned.length > 0 ? cleaned : fallback;
 }
 
+function numberEnv(value: string | undefined, fallback: number): number {
+  const parsed = Number((value ?? '').trim());
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
 const defaultProofsDir = process.env.VERCEL
   ? path.resolve('/tmp', 'aethera-proofs')
   : path.resolve(__dirname, '../../storage/proofs');
 
 export const ENV = {
-  PORT: Number(trimEnv(process.env.PORT, '3000')),
+  PORT: numberEnv(process.env.PORT, 3000),
   NODE_ENV: trimEnv(process.env.NODE_ENV, 'development'),
   AWS_REGION: trimEnv(process.env.AWS_REGION, 'us-east-2'),
   DSQL_HOST: trimEnv(
     process.env.DSQL_HOST,
     '35uixwbbjsxotoikc54rw6463u.dsql.us-east-2.on.aws'
   ),
-  DSQL_PORT: Number(trimEnv(process.env.DSQL_PORT, '5432')),
+  DSQL_PORT: numberEnv(process.env.DSQL_PORT, 5432),
   DSQL_DB_NAME: trimEnv(process.env.DSQL_DB_NAME, 'postgres'),
   DSQL_DB_USER: trimEnv(process.env.DSQL_DB_USER, 'admin'),
   SESSION_SECRET: trimEnv(process.env.SESSION_SECRET, crypto.randomBytes(32).toString('hex')),
@@ -28,7 +33,7 @@ export const ENV = {
   MAX_PROOF_BYTES: 5 * 1024 * 1024,
   DISCOUNT_PERCENT: 10,
   SMTP_HOST: trimEnv(process.env.SMTP_HOST, 'smtp-pulse.com'),
-  SMTP_PORT: Number(trimEnv(process.env.SMTP_PORT, '587')),
+  SMTP_PORT: numberEnv(process.env.SMTP_PORT, 587),
   SMTP_USER: trimEnv(process.env.SMTP_USER, 'tsslino@gmail.com'),
   SMTP_PASS: (process.env.SMTP_PASS || '').trim(),
   MAIL_FROM_EMAIL: trimEnv(process.env.MAIL_FROM_EMAIL, 'tsslino@gmail.com'),

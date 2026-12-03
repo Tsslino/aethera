@@ -47,6 +47,21 @@ async function apiFetch(url, options = {}) {
   return { ok: res.ok, status: res.status, data };
 }
 
+async function setButtonBusy(btn, busy, busyText) {
+  if (!btn) return;
+  if (busy) {
+    btn.dataset.origText = btn.textContent;
+    btn.disabled = true;
+    if (busyText) btn.textContent = busyText;
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.origText) {
+      btn.textContent = btn.dataset.origText;
+      delete btn.dataset.origText;
+    }
+  }
+}
+
 async function verifyQrFromUrl(qrToken) {
   switchTab('caixa-direct');
   const box = document.getElementById('cashier-result');
@@ -153,33 +168,42 @@ const requestForm = document.getElementById('request-form');
 if (requestForm) {
   requestForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const submitBtn = form.querySelector('button[type="submit"]');
     const fb = document.getElementById('request-feedback');
+
     if (fb) {
       fb.textContent = 'Enviando dados e inspecionando comprovante no servidor...';
       fb.className = 'feedback';
     }
 
-    const formData = new FormData(e.currentTarget);
-    const res = await fetch('/api/requests', { method: 'POST', body: formData });
-    const data = await res.json().catch(() => ({}));
+    await setButtonBusy(submitBtn, true, 'Enviando...');
 
-    if (!res.ok) {
-      if (fb) {
-        fb.textContent = data.error || 'Falha ao enviar solicitação.';
-        fb.className = 'feedback err';
+    try {
+      const formData = new FormData(form);
+      const res = await fetch('/api/requests', { method: 'POST', body: formData });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        if (fb) {
+          fb.textContent = data.error || 'Falha ao enviar solicitação.';
+          fb.className = 'feedback err';
+        }
+        return;
       }
-      return;
-    }
 
-    e.currentTarget.reset();
-    const dropzoneText = document.querySelector('.dropzone-text strong');
-    if (dropzoneText) dropzoneText.textContent = 'Clique para selecionar o arquivo';
+      form.reset();
+      const dropzoneText = document.querySelector('.dropzone-text strong');
+      if (dropzoneText) dropzoneText.textContent = 'Clique para selecionar o arquivo';
 
-    if (fb) {
-      const reqId = data.request?.id ?? '';
-      const reqStatus = data.request?.status ?? '';
-      fb.textContent = `Solicitação registrada com sucesso (ID: ${reqId}). Status atual: ${reqStatus}. Você receberá um e-mail em breve.`;
-      fb.className = 'feedback ok';
+      if (fb) {
+        const reqId = data.request?.id ?? '';
+        const reqStatus = data.request?.status ?? '';
+        fb.textContent = `Solicitação registrada com sucesso (ID: ${reqId}). Status atual: ${reqStatus}. Você receberá um e-mail em breve.`;
+        fb.className = 'feedback ok';
+      }
+    } finally {
+      await setButtonBusy(submitBtn, false);
     }
   });
 }
@@ -189,29 +213,35 @@ const memberLoginForm = document.getElementById('member-login-form');
 if (memberLoginForm) {
   memberLoginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
     const fb = document.getElementById('member-login-feedback');
     const emailEl = document.getElementById('member-email');
     const passwordEl = document.getElementById('member-password');
 
-    const { ok, data } = await apiFetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: emailEl ? emailEl.value : '',
-        password: passwordEl ? passwordEl.value : ''
-      })
-    });
+    await setButtonBusy(submitBtn, true, 'Entrando...');
+    try {
+      const { ok, data } = await apiFetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: emailEl ? emailEl.value : '',
+          password: passwordEl ? passwordEl.value : ''
+        })
+      });
 
-    if (!ok) {
-      if (fb) {
-        fb.textContent = data.error || 'Erro ao entrar.';
-        fb.className = 'feedback err';
+      if (!ok) {
+        if (fb) {
+          fb.textContent = data.error || 'Erro ao entrar.';
+          fb.className = 'feedback err';
+        }
+        return;
       }
-      return;
+      setToken(data.token);
+      if (fb) fb.textContent = '';
+      loadMemberCard();
+    } finally {
+      await setButtonBusy(submitBtn, false);
     }
-    setToken(data.token);
-    if (fb) fb.textContent = '';
-    loadMemberCard();
   });
 }
 
@@ -220,31 +250,37 @@ const changePwForm = document.getElementById('change-pw-form');
 if (changePwForm) {
   changePwForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
     const fb = document.getElementById('pw-feedback');
     const currentPwEl = document.getElementById('current-pw');
     const newPwEl = document.getElementById('new-pw');
 
-    const { ok, data } = await apiFetch('/api/auth/change-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        currentPassword: currentPwEl ? currentPwEl.value : '',
-        newPassword: newPwEl ? newPwEl.value : ''
-      })
-    });
+    await setButtonBusy(submitBtn, true, 'Salvando...');
+    try {
+      const { ok, data } = await apiFetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: currentPwEl ? currentPwEl.value : '',
+          newPassword: newPwEl ? newPwEl.value : ''
+        })
+      });
 
-    if (!ok) {
-      if (fb) {
-        fb.textContent = data.error || 'Falha ao trocar senha.';
-        fb.className = 'feedback err';
+      if (!ok) {
+        if (fb) {
+          fb.textContent = data.error || 'Falha ao trocar senha.';
+          fb.className = 'feedback err';
+        }
+        return;
       }
-      return;
+      if (fb) {
+        fb.textContent = data.message;
+        fb.className = 'feedback ok';
+      }
+      loadMemberCard();
+    } finally {
+      await setButtonBusy(submitBtn, false);
     }
-    if (fb) {
-      fb.textContent = data.message;
-      fb.className = 'feedback ok';
-    }
-    loadMemberCard();
   });
 }
 
@@ -295,29 +331,35 @@ const adminLoginForm = document.getElementById('admin-login-form');
 if (adminLoginForm) {
   adminLoginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
     const fb = document.getElementById('admin-login-feedback');
     const emailEl = document.getElementById('admin-email');
     const passwordEl = document.getElementById('admin-password');
 
-    const { ok, data } = await apiFetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: emailEl ? emailEl.value : '',
-        password: passwordEl ? passwordEl.value : ''
-      })
-    });
+    await setButtonBusy(submitBtn, true, 'Entrando...');
+    try {
+      const { ok, data } = await apiFetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: emailEl ? emailEl.value : '',
+          password: passwordEl ? passwordEl.value : ''
+        })
+      });
 
-    if (!ok) {
-      if (fb) {
-        fb.textContent = data.error || 'Falha no login administrativo.';
-        fb.className = 'feedback err';
+      if (!ok) {
+        if (fb) {
+          fb.textContent = data.error || 'Falha no login administrativo.';
+          fb.className = 'feedback err';
+        }
+        return;
       }
-      return;
+      setToken(data.token);
+      if (fb) fb.textContent = '';
+      loadAdminOverview();
+    } finally {
+      await setButtonBusy(submitBtn, false);
     }
-    setToken(data.token);
-    if (fb) fb.textContent = '';
-    loadAdminOverview();
   });
 }
 
@@ -401,9 +443,9 @@ function renderAdminRequests(requests) {
       btn.addEventListener('click', () => {
         const action = btn.dataset.action;
         const reqId = btn.dataset.id;
-        if (action === 'proof') viewProof(reqId);
-        if (action === 'approve') approveReq(reqId);
-        if (action === 'reject') rejectReq(reqId);
+        if (action === 'proof') viewProof(reqId, btn);
+        if (action === 'approve') approveReq(reqId, btn);
+        if (action === 'reject') rejectReq(reqId, btn);
       });
     });
 
@@ -411,61 +453,80 @@ function renderAdminRequests(requests) {
   });
 }
 
-async function viewProof(id) {
+async function viewProof(id, btn) {
   const token = getToken();
-  const res = await fetch(`/api/admin/requests/${encodeURIComponent(id)}/proof`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-  if (!res.ok) {
-    alert('Não foi possível abrir o comprovante.');
-    return;
+  await setButtonBusy(btn, true, 'Abrindo...');
+  try {
+    const res = await fetch(`/api/admin/requests/${encodeURIComponent(id)}/proof`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) {
+      alert('Não foi possível abrir o comprovante.');
+      return;
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const parsed = new URL(url);
+    if (parsed.protocol === 'blob:') {
+      window.open(parsed.href, '_blank', 'noopener');
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } finally {
+    await setButtonBusy(btn, false);
   }
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  window.open(url, '_blank', 'noopener');
 }
 
-async function approveReq(id) {
+async function approveReq(id, btn) {
   const valEl = document.getElementById(`val-${id}`);
   const validityMonths = Number(valEl ? valEl.value : 12);
 
-  const { ok, data } = await apiFetch(`/api/admin/requests/${encodeURIComponent(id)}/approve`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ validityMonths })
-  });
-  if (!ok) {
-    alert(data.error || 'Erro ao aprovar.');
-    return;
+  await setButtonBusy(btn, true, 'Aprovando...');
+  try {
+    const { ok, data } = await apiFetch(`/api/admin/requests/${encodeURIComponent(id)}/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ validityMonths })
+    });
+    if (!ok) {
+      alert(data.error || 'Erro ao aprovar.');
+      return;
+    }
+    if (data.devCredentialsNotice) {
+      alert(
+        `Aprovado! Carteirinha: ${data.card?.cardNumber || ''}\nLogin: ${data.devCredentialsNotice.loginEmail}\nSenha temporária: ${data.devCredentialsNotice.temporaryPassword}`
+      );
+    }
+    loadAdminOverview();
+  } finally {
+    await setButtonBusy(btn, false);
   }
-  if (data.devCredentialsNotice) {
-    alert(
-      `Aprovado! Carteirinha: ${data.card?.cardNumber || ''}\nLogin: ${data.devCredentialsNotice.loginEmail}\nSenha temporária: ${data.devCredentialsNotice.temporaryPassword}`
-    );
-  }
-  loadAdminOverview();
 }
 
-async function rejectReq(id) {
+async function rejectReq(id, btn) {
   const selectEl = document.getElementById(`rej-reason-${id}`);
   const reasonIdx = Number(selectEl ? selectEl.value : 0);
   const reason = REJECTION_REASONS[reasonIdx] || REJECTION_REASONS[0];
   const extraNote = (prompt('Observação complementar (opcional):') || '').trim();
 
-  const { ok, data } = await apiFetch(`/api/admin/requests/${encodeURIComponent(id)}/reject`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      reason,
-      extraNote: extraNote || undefined
-    })
-  });
-  if (!ok) {
-    alert(data.error || 'Erro ao recusar.');
-    return;
+  await setButtonBusy(btn, true, 'Recusando...');
+  try {
+    const { ok, data } = await apiFetch(`/api/admin/requests/${encodeURIComponent(id)}/reject`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        reason,
+        extraNote: extraNote || undefined
+      })
+    });
+    if (!ok) {
+      alert(data.error || 'Erro ao recusar.');
+      return;
+    }
+    alert('Solicitação recusada e e-mail com o motivo enviado.');
+    loadAdminOverview();
+  } finally {
+    await setButtonBusy(btn, false);
   }
-  alert('Solicitação recusada e e-mail com o motivo enviado.');
-  loadAdminOverview();
 }
 
 // Cadastro de Empresa
@@ -473,23 +534,30 @@ const addCompanyForm = document.getElementById('add-company-form');
 if (addCompanyForm) {
   addCompanyForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const submitBtn = form.querySelector('button[type="submit"]');
     const nameEl = document.getElementById('company-input-name');
     const rangeEl = document.getElementById('company-input-range');
 
     const name = nameEl ? nameEl.value : '';
     const headcountRange = rangeEl ? rangeEl.value : '';
 
-    const { ok, data } = await apiFetch('/api/admin/companies', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, headcountRange })
-    });
-    if (!ok) {
-      alert(data.error || 'Erro ao cadastrar empresa.');
-      return;
+    await setButtonBusy(submitBtn, true, 'Cadastrando...');
+    try {
+      const { ok, data } = await apiFetch('/api/admin/companies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, headcountRange })
+      });
+      if (!ok) {
+        alert(data.error || 'Erro ao cadastrar empresa.');
+        return;
+      }
+      form.reset();
+      loadAdminOverview();
+    } finally {
+      await setButtonBusy(submitBtn, false);
     }
-    e.currentTarget.reset();
-    loadAdminOverview();
   });
 }
 
@@ -512,23 +580,28 @@ function renderAdminCompanies(companies) {
     `;
     const btn = div.querySelector('button[data-action="toggle-company"]');
     if (btn) {
-      btn.addEventListener('click', () => toggleCompany(c.id, !c.active));
+      btn.addEventListener('click', () => toggleCompany(c.id, !c.active, btn));
     }
     container.appendChild(div);
   });
 }
 
-async function toggleCompany(id, active) {
-  const { ok, data } = await apiFetch(`/api/admin/companies/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ active })
-  });
-  if (!ok) {
-    alert(data.error || 'Erro ao atualizar empresa.');
-    return;
+async function toggleCompany(id, active, btn) {
+  await setButtonBusy(btn, true, 'Salvando...');
+  try {
+    const { ok, data } = await apiFetch(`/api/admin/companies/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active })
+    });
+    if (!ok) {
+      alert(data.error || 'Erro ao atualizar empresa.');
+      return;
+    }
+    loadAdminOverview();
+  } finally {
+    await setButtonBusy(btn, false);
   }
-  loadAdminOverview();
 }
 
 function renderAdminCards(cards) {
@@ -554,24 +627,29 @@ function renderAdminCards(cards) {
     `;
     const btn = div.querySelector('button[data-action="toggle-card"]');
     if (btn) {
-      btn.addEventListener('click', () => toggleCardStatus(c.id));
+      btn.addEventListener('click', () => toggleCardStatus(c.id, btn));
     }
     container.appendChild(div);
   });
 }
 
-async function toggleCardStatus(id) {
+async function toggleCardStatus(id, btn) {
   const reason = prompt('Motivo da alteração de status (opcional):') || undefined;
-  const { ok, data } = await apiFetch(`/api/admin/cards/${encodeURIComponent(id)}/status`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reason })
-  });
-  if (!ok) {
-    alert(data.error || 'Erro ao alterar status.');
-    return;
+  await setButtonBusy(btn, true, 'Salvando...');
+  try {
+    const { ok, data } = await apiFetch(`/api/admin/cards/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason })
+    });
+    if (!ok) {
+      alert(data.error || 'Erro ao alterar status.');
+      return;
+    }
+    loadAdminOverview();
+  } finally {
+    await setButtonBusy(btn, false);
   }
-  loadAdminOverview();
 }
 
 function renderAuditLogs(logs) {

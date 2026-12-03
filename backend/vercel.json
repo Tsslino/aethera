@@ -1,19 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "routes": [
+  "buildCommand": "npm --prefix backend ci --include=dev || npm --prefix backend install --include=dev && npm --prefix backend run build",
+  "rewrites": [
     {
-      "src": "/api/(.*)",
-      "dest": "/dist/server.js"
+      "source": "/api/(.*)",
+      "destination": "/backend/dist/server.js"
     },
     {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/dist/server.js"
+      "source": "/(.*)",
+      "destination": "/backend/dist/server.js"
     }
   ]
 }

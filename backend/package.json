@@ -1,31 +1,46 @@
-﻿{
-    "name":  "aethera-backend",
-    "version":  "1.1.0",
-    "private":  true,
-    "scripts":  {
-                    "dev":  "ts-node-dev --respawn --transpile-only src/server.ts",
-                    "build":  "node ./node_modules/typescript/bin/tsc \u0026\u0026 node -e \"const fs = require(\u0027fs\u0027); const path = require(\u0027path\u0027); const src = path.resolve(__dirname, \u0027../frontend/public\u0027); const dest = path.resolve(__dirname, \u0027dist/public\u0027); if (fs.existsSync(src)) { fs.mkdirSync(dest, { recursive: true }); fs.cpSync(src, dest, { recursive: true }); }\"",
-                    "start":  "node dist/server.js"
-                },
-    "dependencies":  {
-                         "@aws-sdk/dsql-signer":  "^3.700.0",
-                         "cors":  "^2.8.5",
-                         "express":  "^4.21.2",
-                         "express-rate-limit":  "^7.5.0",
-                         "helmet":  "^8.1.0",
-                         "multer":  "^1.4.5-lts.1",
-                         "nodemailer":  "^10.6.2",
-                         "pg":  "^8.13.1",
-                         "zod":  "^3.24.2"
-                     },
-    "devDependencies":  {
-                            "@types/cors":  "^2.8.17",
-                            "@types/express":  "^4.17.21",
-                            "@types/multer":  "^1.4.12",
-                            "@types/node":  "^22.20.7",
-                            "@types/nodemailer":  "^8.0.2",
-                            "@types/pg":  "^8.11.10",
-                            "ts-node-dev":  "^2.0.0",
-                            "typescript":  "^5.9.3"
-                        }
+﻿Set-Location C:\Users\Tassio\Desktop\aethera-zhou
+
+$pkgObj = [ordered]@{
+  name = "aethera-backend"
+  version = "1.1.0"
+  main = "dist/server.js"
+  scripts = [ordered]@{
+    build = 'node ./node_modules/typescript/bin/tsc && node -e "const fs = require(''fs''); const path = require(''path''); const src = path.resolve(__dirname, ''../frontend/public''); const dest = path.resolve(__dirname, ''dist/public''); if (fs.existsSync(src)) { fs.mkdirSync(dest, { recursive: true }); fs.cpSync(src, dest, { recursive: true }); }"'
+    start = "node dist/server.js"
+  }
+  dependencies = [ordered]@{
+    "@aws-sdk/client-s3" = "^3.700.0"
+    "@aws-sdk/dsql-signer" = "^3.700.0"
+    "bcryptjs" = "^2.4.3"
+    "cors" = "^2.8.5"
+    "dotenv" = "^16.4.7"
+    "express" = "^4.21.2"
+    "express-session" = "^1.18.1"
+    "multer" = "^1.4.5-lts.2"
+    "nodemailer" = "^6.9.16"
+    "pg" = "^8.13.1"
+    "zod" = "^3.24.1"
+  }
+  devDependencies = [ordered]@{
+    "@types/bcryptjs" = "^2.4.6"
+    "@types/cors" = "^2.8.17"
+    "@types/express" = "^4.17.21"
+    "@types/express-session" = "^1.18.1"
+    "@types/multer" = "^1.4.12"
+    "@types/node" = "^22.10.2"
+    "@types/nodemailer" = "^6.4.17"
+    "@types/pg" = "^8.11.10"
+    "typescript" = "^5.9.3"
+  }
 }
+
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText(
+  (Resolve-Path "backend\package.json"),
+  ($pkgObj | ConvertTo-Json -Depth 10),
+  $utf8NoBom
+)
+
+git add backend\package.json
+git commit -m "fix(backend): restore valid JSON in package.json"
+git push

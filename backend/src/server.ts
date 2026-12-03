@@ -36,7 +36,7 @@ const publicSubmitLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Muitas solicitaÃ§Ãµes enviadas. Tente novamente em alguns minutos.' }
+  message: { error: 'Muitas solicitações enviadas. Tente novamente em alguns minutos.' }
 });
 
 const authLimiter = rateLimit({
@@ -61,15 +61,27 @@ app.use('/api/cards/verify', qrLimiter);
 app.use('/api', requestsRoutes);
 app.use('/api/cards', cardRoutes);
 
-const frontendDir = path.resolve(__dirname, '../../frontend/public');
+// Resolução adaptativa para servir os arquivos estáticos tanto localmente quanto na Vercel
+const getFrontendDir = (): string => {
+  const localDir = path.resolve(__dirname, '../../frontend/public');
+  const bundledDir = path.resolve(__dirname, 'public');
+  return fs.existsSync(localDir) ? localDir : bundledDir;
+};
+
+const frontendDir = getFrontendDir();
 app.use(express.static(frontendDir));
+
 app.get('*', (_req: Request, res: Response) => {
-  res.sendFile(path.join(frontendDir, 'index.html'));
+  const indexPath = path.join(frontendDir, 'index.html');
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  return res.status(404).json({ error: 'Frontend estático não encontrado.' });
 });
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err && typeof err === 'object' && 'code' in err && err.code === 'LIMIT_FILE_SIZE') {
-    return res.status(400).json({ error: 'Arquivo excede o limite mÃ¡ximo de 5 MB.' });
+    return res.status(400).json({ error: 'Arquivo excede o limite máximo de 5 MB.' });
   }
   console.error('[AETHERA INTERNAL ERROR]:', err);
   return res.status(500).json({ error: 'Erro interno no servidor.' });

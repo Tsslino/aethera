@@ -15,6 +15,8 @@ const defaultProofsDir = process.env.VERCEL
   ? path.resolve('/tmp', 'aethera-proofs')
   : path.resolve(__dirname, '../../storage/proofs');
 
+const generatedSessionSecret = crypto.randomBytes(32).toString('hex');
+
 export const ENV = {
   PORT: numberEnv(process.env.PORT, 3000),
   NODE_ENV: trimEnv(process.env.NODE_ENV, 'development'),
@@ -26,7 +28,7 @@ export const ENV = {
   DSQL_PORT: numberEnv(process.env.DSQL_PORT, 5432),
   DSQL_DB_NAME: trimEnv(process.env.DSQL_DB_NAME, 'postgres'),
   DSQL_DB_USER: trimEnv(process.env.DSQL_DB_USER, 'admin'),
-  SESSION_SECRET: trimEnv(process.env.SESSION_SECRET, crypto.randomBytes(32).toString('hex')),
+  SESSION_SECRET: trimEnv(process.env.SESSION_SECRET, generatedSessionSecret),
   ADMIN_EMAIL: trimEnv(process.env.ADMIN_EMAIL, 'gestor@zhourestaurante.com.br').toLowerCase(),
   ADMIN_PASSWORD: trimEnv(process.env.ADMIN_PASSWORD, 'ZhouAdmin#2026!'),
   PROOFS_DIR: trimEnv(process.env.PROOFS_DIR, defaultProofsDir),

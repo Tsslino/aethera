@@ -54,7 +54,8 @@ router.post('/login', validateBody(loginSchema), async (req: Request, res: Respo
     res.cookie('aethera_session', token, {
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      secure: process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
+      path: '/',
       maxAge: ttlMs
     });
 
@@ -73,7 +74,7 @@ router.post('/login', validateBody(loginSchema), async (req: Request, res: Respo
         fullName: user.full_name,
         email: user.email,
         role: user.role,
-        mustChangePassword: user.must_change_password
+        mustChangePassword: Boolean(user.must_change_password)
       }
     });
   } catch (err) {
@@ -84,7 +85,11 @@ router.post('/login', validateBody(loginSchema), async (req: Request, res: Respo
 
 router.post('/change-password', requireAuth, validateBody(changePasswordSchema), async (req: AuthedRequest, res: Response) => {
   try {
-    const user = req.authUser!;
+    const user = req.authUser;
+    if (!user) {
+      return res.status(401).json({ error: 'Não autenticado.' });
+    }
+
     if (!verifyPassword(req.body.currentPassword, user.password_hash)) {
       return res.status(400).json({ error: 'Senha atual incorreta.' });
     }
@@ -114,18 +119,26 @@ router.post('/logout', requireAuth, (req: AuthedRequest, res: Response) => {
   if (req.sessionToken) {
     sessions.delete(req.sessionToken);
   }
-  res.clearCookie('aethera_session');
+  res.clearCookie('aethera_session', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
+    path: '/'
+  });
   return res.json({ message: 'Sessão encerrada.' });
 });
 
 router.get('/me', requireAuth, (req: AuthedRequest, res: Response) => {
-  const u = req.authUser!;
+  const u = req.authUser;
+  if (!u) {
+    return res.status(401).json({ error: 'Não autenticado.' });
+  }
   return res.json({
     id: u.id,
     fullName: u.full_name,
     email: u.email,
     role: u.role,
-    mustChangePassword: u.must_change_password
+    mustChangePassword: Boolean(u.must_change_password)
   });
 });
 

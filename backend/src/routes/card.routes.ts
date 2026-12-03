@@ -7,7 +7,11 @@ const router = Router();
 
 router.get('/my-card', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
-    const user = req.authUser!;
+    const user = req.authUser;
+    if (!user) {
+      return res.status(401).json({ error: 'Não autenticado.' });
+    }
+
     const result = await pool.query<MemberCard>(
       'SELECT * FROM member_cards WHERE user_id = $1 ORDER BY issued_at DESC LIMIT 1',
       [user.id]
@@ -18,7 +22,8 @@ router.get('/my-card', requireAuth, async (req: AuthedRequest, res: Response) =>
       return res.status(404).json({ error: 'Nenhuma carteirinha ativa vinculada a este usuário.' });
     }
 
-    const expired = new Date(card.expires_at).getTime() < Date.now();
+    const expiresMs = new Date(card.expires_at).getTime();
+    const expired = Number.isFinite(expiresMs) && expiresMs < Date.now();
     const effectiveStatus = card.status !== 'ativa' ? card.status : expired ? 'vencida' : 'ativa';
 
     return res.json({
@@ -30,7 +35,7 @@ router.get('/my-card', requireAuth, async (req: AuthedRequest, res: Response) =>
       discountPercent: card.discount_percent,
       status: effectiveStatus,
       expiresAt: card.expires_at,
-      mustChangePassword: user.must_change_password
+      mustChangePassword: Boolean(user.must_change_password)
     });
   } catch (err) {
     console.error('[MY CARD ERROR]:', err);
@@ -57,7 +62,7 @@ router.get('/verify/:token', async (req: Request, res: Response) => {
         action: 'QR_CHECK_NOT_FOUND',
         actor: 'caixa_zhou',
         targetType: 'qr_token',
-        targetId: token.slice(0, 8) + '...',
+        targetId: `${token.slice(0, 8)}...`,
         details: 'Consulta de QR Code inexistente'
       });
       return res.status(404).json({
@@ -67,7 +72,8 @@ router.get('/verify/:token', async (req: Request, res: Response) => {
       });
     }
 
-    const expired = new Date(card.expires_at).getTime() < Date.now();
+    const expiresMs = new Date(card.expires_at).getTime();
+    const expired = Number.isFinite(expiresMs) && expiresMs < Date.now();
     let effectiveStatus: 'ativa' | 'revogada' | 'vencida' = 'ativa';
     if (card.status === 'revogada') {
       effectiveStatus = 'revogada';

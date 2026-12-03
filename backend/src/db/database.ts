@@ -121,7 +121,9 @@ export const pool = new Pool({
   database: ENV.DSQL_DB_NAME,
   user: ENV.DSQL_DB_USER,
   ssl: { rejectUnauthorized: true },
-  max: process.env.VERCEL ? 3 : 10,
+  max: process.env.VERCEL ? 2 : 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000,
   password: async () => {
     normalizeAwsEnvCredentials();
     const isAdmin = ENV.DSQL_DB_USER === 'admin';
@@ -206,15 +208,16 @@ async function runInitDatabase(): Promise<void> {
   `);
 
   if (ENV.ADMIN_EMAIL && ENV.ADMIN_PASSWORD) {
-    const existingAdmin = await pool.query('SELECT id FROM users WHERE email = $1', [ENV.ADMIN_EMAIL]);
-    if (existingAdmin.rowCount === 0) {
+    const adminEmailNormalized = ENV.ADMIN_EMAIL.trim().toLowerCase();
+    const existingAdmin = await pool.query('SELECT id FROM users WHERE email = $1', [adminEmailNormalized]);
+    if ((existingAdmin.rowCount ?? 0) === 0) {
       await pool.query(
         `INSERT INTO users (id, full_name, email, password_hash, role, must_change_password, created_at)
          VALUES ($1, $2, $3, $4, 'admin', FALSE, $5)`,
         [
           'usr_admin_zhou',
           'Gestor Zhou Restaurante',
-          ENV.ADMIN_EMAIL,
+          adminEmailNormalized,
           hashPassword(ENV.ADMIN_PASSWORD),
           new Date().toISOString()
         ]
@@ -231,7 +234,7 @@ async function runInitDatabase(): Promise<void> {
   for (const c of initialCompanies) {
     const norm = c.name.trim().toLowerCase();
     const found = await pool.query('SELECT id FROM partner_companies WHERE normalized_name = $1', [norm]);
-    if (found.rowCount === 0) {
+    if ((found.rowCount ?? 0) === 0) {
       await pool.query(
         `INSERT INTO partner_companies (id, name, normalized_name, headcount_range, active, created_at)
          VALUES ($1, $2, $3, $4, TRUE, $5)`,

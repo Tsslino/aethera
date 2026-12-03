@@ -28,8 +28,19 @@ export function extractToken(req: Request): string | null {
   return null;
 }
 
+function pruneExpiredSessions(): void {
+  const now = Date.now();
+  for (const [token, session] of sessions.entries()) {
+    if (session.expiresAt < now) {
+      sessions.delete(token);
+    }
+  }
+}
+
 export async function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
   try {
+    pruneExpiredSessions();
+
     const token = extractToken(req);
     if (!token) {
       return res.status(401).json({ error: 'Autenticação obrigatória.' });

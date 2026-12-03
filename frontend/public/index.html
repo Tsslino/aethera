@@ -13,10 +13,10 @@
         <span class="brand-mark">AETHERA</span>
         <span class="brand-tagline">Corporate Benefits SaaS</span>
       </div>
-      <nav class="nav">
-        <button data-tab="institucional" class="nav-btn active">Início</button>
-        <button data-tab="solicitar" class="nav-btn highlight-btn">Solicitar Benefício</button>
-        <button data-tab="carteirinha" class="nav-btn">Minha Carteirinha</button>
+      <nav class="nav" aria-label="Navegação principal">
+        <button type="button" data-tab="institucional" class="nav-btn active">Início</button>
+        <button type="button" data-tab="solicitar" class="nav-btn highlight-btn">Solicitar Benefício</button>
+        <button type="button" data-tab="carteirinha" class="nav-btn">Minha Carteirinha</button>
       </nav>
     </div>
   </header>
@@ -33,11 +33,11 @@
           O <strong>Aethera</strong> valida o seu vínculo profissional em segundos e emite sua carteirinha digital com QR Code seguro para uso direto nos estabelecimentos parceiros.
         </p>
         <div class="hero-cta-group">
-          <button class="btn primary-glow" onclick="switchTab('solicitar')">
+          <button type="button" class="btn primary-glow" onclick="switchTab('solicitar')">
             Emitir Minha Carteirinha Grátis →
           </button>
-          <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener" class="btn whatsapp-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.299.434 2.503 1.171 3.469l-.77 2.81 2.879-.755c.928.583 2.016.91 3.188.911 3.18 0 5.767-2.586 5.768-5.766.001-3.181-2.586-5.767-5.768-5.767zm0 10.373c-1.026 0-1.99-.292-2.813-.799l-.201-.124-2.091.548.558-2.039-.136-.217c-.571-.913-.873-1.97-.872-3.064.001-3.08 2.506-5.585 5.586-5.585 3.079 0 5.584 2.505 5.585 5.585 0 3.08-2.506 5.585-5.586 5.585z"/></svg>
+          <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener noreferrer" class="btn whatsapp-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.299.434 2.503 1.171 3.469l-.77 2.81 2.879-.755c.928.583 2.016.91 3.188.911 3.18 0 5.767-2.586 5.768-5.766.001-3.181-2.586-5.767-5.768-5.767zm0 10.373c-1.026 0-1.99-.292-2.813-.799l-.201-.124-2.091.548.558-2.039-.136-.217c-.571-.913-.873-1.97-.872-3.064.001-3.08 2.506-5.585 5.586-5.585 3.079 0 5.584 2.505 5.585 5.585 0 3.08-2.506 5.585-5.586 5.585z"/></svg>
             Falar no WhatsApp
           </a>
         </div>
@@ -46,17 +46,17 @@
       <!-- GRID DE RECURSOS DA STARTUP -->
       <div class="features-grid">
         <div class="feature-card">
-          <div class="feature-icon">🛡️</div>
+          <div class="feature-icon" aria-hidden="true">🛡️</div>
           <h3>Validação Segura</h3>
           <p>Checagem de comprovantes no servidor com verificação de integridade digital. Zero exposição de dados sensíveis.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">📱</div>
+          <div class="feature-icon" aria-hidden="true">📱</div>
           <h3>Carteirinha Mobile-First</h3>
           <p>Crachá digital otimizado para abertura instantânea na tela do celular na hora da compra.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">⚡</div>
+          <div class="feature-icon" aria-hidden="true">⚡</div>
           <h3>QR Code Dinâmico</h3>
           <p>Leitura via câmera de qualquer smartphone pelo atendente com validação em tempo real.</p>
         </div>
@@ -89,20 +89,20 @@
         <span class="partners-title">REDE DE ESTABELECIMENTOS E EMPRESAS PARCEIRAS</span>
         <div class="partners-carousel">
           <div class="partner-logo-item highlight-partner">
-            <span class="partner-icon">🍱</span>
+            <span class="partner-icon" aria-hidden="true">🍱</span>
             <span class="partner-name">Zhou Restaurante</span>
             <span class="partner-perk">10% OFF</span>
           </div>
           <div class="partner-logo-item">
-            <span class="partner-icon">💻</span>
+            <span class="partner-icon" aria-hidden="true">💻</span>
             <span class="partner-name">TechFloripa Soluções</span>
           </div>
           <div class="partner-logo-item">
-            <span class="partner-icon">🚚</span>
+            <span class="partner-icon" aria-hidden="true">🚚</span>
             <span class="partner-name">Catarina Logística</span>
           </div>
           <div class="partner-logo-item">
-            <span class="partner-icon">🎨</span>
+            <span class="partner-icon" aria-hidden="true">🎨</span>
             <span class="partner-name">Estúdio Design Ilha</span>
           </div>
         </div>
@@ -155,7 +155,7 @@
               <div class="file-upload-dropzone">
                 <input id="proof" name="proof" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
                 <div class="dropzone-text">
-                  <span class="upload-icon">📄</span>
+                  <span class="upload-icon" aria-hidden="true">📄</span>
                   <strong>Clique para selecionar o arquivo</strong>
                   <small>Formatos aceitos: PDF, JPG ou PNG (até 5 MB)</small>
                 </div>
@@ -172,7 +172,7 @@
 
         <div class="support-callout">
           Dúvidas no preenchimento?
-          <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener">
+          <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener noreferrer">
             Fale com nosso Suporte via WhatsApp (48) 98814-0772
           </a>
         </div>
@@ -243,7 +243,7 @@
         </div>
 
         <div class="card-actions-center">
-          <button class="btn ghost" onclick="logoutSession()">Sair da Conta</button>
+          <button type="button" class="btn ghost" onclick="logoutSession()">Sair da Conta</button>
         </div>
       </div>
     </section>
@@ -267,11 +267,11 @@
         <form id="admin-login-form">
           <div class="field">
             <label for="admin-email">E-mail do Gestor</label>
-            <input id="admin-email" type="email" value="gestor@zhourestaurante.com.br" required />
+            <input id="admin-email" type="email" autocomplete="username" required />
           </div>
           <div class="field">
             <label for="admin-password">Senha</label>
-            <input id="admin-password" type="password" value="ZhouAdmin#2026!" required />
+            <input id="admin-password" type="password" autocomplete="current-password" required />
           </div>
           <button type="submit" class="btn primary-glow full-btn">Autenticar Gestão</button>
         </form>
@@ -281,7 +281,7 @@
       <div id="admin-dashboard" class="hidden">
         <div class="admin-header">
           <h2>Painel de Operações Aethera</h2>
-          <button class="btn ghost" onclick="logoutSession()">Sair da Operação</button>
+          <button type="button" class="btn ghost" onclick="logoutSession()">Sair da Operação</button>
         </div>
 
         <div class="card">
@@ -317,8 +317,8 @@
   </main>
 
   <!-- BOTÃO FLUTUANTE DE WHATSAPP -->
-  <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener" class="whatsapp-float-btn" title="Suporte Aethera via WhatsApp">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.299.434 2.503 1.171 3.469l-.77 2.81 2.879-.755c.928.583 2.016.91 3.188.911 3.18 0 5.767-2.586 5.768-5.766.001-3.181-2.586-5.767-5.768-5.767zm0 10.373c-1.026 0-1.99-.292-2.813-.799l-.201-.124-2.091.548.558-2.039-.136-.217c-.571-.913-.873-1.97-.872-3.064.001-3.08 2.506-5.585 5.586-5.585 3.079 0 5.584 2.505 5.585 5.585 0 3.08-2.506 5.585-5.586 5.585z"/></svg>
+  <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener noreferrer" class="whatsapp-float-btn" title="Suporte Aethera via WhatsApp" aria-label="Suporte Aethera via WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.299.434 2.503 1.171 3.469l-.77 2.81 2.879-.755c.928.583 2.016.91 3.188.911 3.18 0 5.767-2.586 5.768-5.766.001-3.181-2.586-5.767-5.768-5.767zm0 10.373c-1.026 0-1.99-.292-2.813-.799l-.201-.124-2.091.548.558-2.039-.136-.217c-.571-.913-.873-1.97-.872-3.064.001-3.08 2.506-5.585 5.586-5.585 3.079 0 5.584 2.505 5.585 5.585 0 3.08-2.506 5.585-5.586 5.585z"/></svg>
   </a>
 
   <!-- RODAPÉ COMPLETO DE STARTUP -->
@@ -334,7 +334,7 @@
       </div>
       <div class="footer-contact">
         <strong>Suporte ao Cliente:</strong>
-        <p>WhatsApp: <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener">(48) 98814-0772</a></p>
+        <p>WhatsApp: <a href="https://wa.me/5548988140772?text=oi%20tudo%20bem%3F%20tenho%20duvidas%20no%20site%20AETHERA" target="_blank" rel="noopener noreferrer">(48) 98814-0772</a></p>
       </div>
     </div>
     <div class="container footer-bottom">

@@ -72,15 +72,24 @@ const revokeSchema = z.object({
   reason: z.string().trim().min(3).max(300).optional()
 });
 
-router.post(
-  '/requests',
-  upload.single('proof'),
-  (req: Request, res: Response, next) => {
+function handleUpload(req: Request, res: Response, next: (err?: unknown) => void) {
+  upload.single('proof')(req, res, (err: unknown) => {
+    if (err) {
+      if (err && typeof err === 'object' && 'code' in err && err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ error: 'Arquivo excede o limite máximo de 5 MB.' });
+      }
+      return res.status(400).json({ error: 'Falha ao processar o arquivo enviado.' });
+    }
     if (!req.file || !req.file.buffer) {
       return res.status(400).json({ error: 'Anexe um comprovante de vínculo (PDF, JPG ou PNG).' });
     }
     return next();
-  },
+  });
+}
+
+router.post(
+  '/requests',
+  handleUpload,
   validateBody(createRequestSchema),
   async (req: Request, res: Response) => {
     try {

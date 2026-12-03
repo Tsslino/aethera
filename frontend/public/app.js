@@ -59,10 +59,10 @@ async function verifyQrFromUrl(qrToken) {
   if (ok && data.valid) {
     box.classList.add('valid');
     box.innerHTML = `
-      <h3>ATIVA — ${data.discountPercent}% OFF</h3>
+      <h3>ATIVA — ${escapeHtml(String(data.discountPercent ?? ''))}% OFF</h3>
       <p><strong>Titular:</strong> ${escapeHtml(data.holderName)}</p>
       <p><strong>Empresa:</strong> ${escapeHtml(data.companyName)}</p>
-      <p><strong>Carteirinha:</strong> ${escapeHtml(data.cardNumber)} • Validade: ${new Date(data.expiresAt).toLocaleDateString('pt-BR')}</p>
+      <p><strong>Carteirinha:</strong> ${escapeHtml(data.cardNumber)} • Validade: ${escapeHtml(new Date(data.expiresAt).toLocaleDateString('pt-BR'))}</p>
     `;
   } else {
     box.classList.add('invalid');
@@ -84,9 +84,12 @@ function renderTokenMatrix(canvas, tokenText) {
   const cells = 21;
   const pad = 12;
   const size = Math.floor((canvas.width - pad * 2) / cells);
+  if (size <= 0) return;
+
   ctx.fillStyle = '#111418';
 
   const drawFinder = (gx, gy) => {
+    ctx.fillStyle = '#111418';
     ctx.fillRect(pad + gx * size, pad + gy * size, 7 * size, 7 * size);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(pad + (gx + 1) * size, pad + (gy + 1) * size, 5 * size, 5 * size);
@@ -98,6 +101,7 @@ function renderTokenMatrix(canvas, tokenText) {
   drawFinder(cells - 7, 0);
   drawFinder(0, cells - 7);
 
+  const safeToken = String(tokenText || 'AETHERA');
   let bitIdx = 0;
   for (let y = 0; y < cells; y++) {
     for (let x = 0; x < cells; x++) {
@@ -106,9 +110,10 @@ function renderTokenMatrix(canvas, tokenText) {
       const inBottomLeft = x < 8 && y >= cells - 8;
       if (inTopLeft || inTopRight || inBottomLeft) continue;
 
-      const code = tokenText.charCodeAt(bitIdx % tokenText.length) + bitIdx * 7;
+      const code = safeToken.charCodeAt(bitIdx % safeToken.length) + bitIdx * 7;
       if (code % 2 === 0) {
-        ctx.fillRect(pad + x * size, pad + y * size, size - 1, size - 1);
+        ctx.fillStyle = '#111418';
+        ctx.fillRect(pad + x * size, pad + y * size, Math.max(1, size - 1), Math.max(1, size - 1));
       }
       bitIdx++;
     }
@@ -131,7 +136,7 @@ window.addEventListener('load', () => {
   if (fileInput) {
     fileInput.addEventListener('change', (e) => {
       const dropzoneText = document.querySelector('.dropzone-text strong');
-      if (dropzoneText && e.target.files.length > 0) {
+      if (dropzoneText && e.target.files && e.target.files.length > 0) {
         dropzoneText.textContent = `Arquivo selecionado: ${e.target.files[0].name}`;
       }
     });
@@ -154,7 +159,7 @@ if (requestForm) {
       fb.className = 'feedback';
     }
 
-    const formData = new FormData(e.target);
+    const formData = new FormData(e.currentTarget);
     const res = await fetch('/api/requests', { method: 'POST', body: formData });
     const data = await res.json().catch(() => ({}));
 
@@ -166,12 +171,14 @@ if (requestForm) {
       return;
     }
 
-    e.target.reset();
+    e.currentTarget.reset();
     const dropzoneText = document.querySelector('.dropzone-text strong');
     if (dropzoneText) dropzoneText.textContent = 'Clique para selecionar o arquivo';
 
     if (fb) {
-      fb.textContent = `Solicitação registrada com sucesso (ID: ${data.request.id}). Status atual: ${data.request.status}. Você receberá um e-mail em breve.`;
+      const reqId = data.request?.id ?? '';
+      const reqStatus = data.request?.status ?? '';
+      fb.textContent = `Solicitação registrada com sucesso (ID: ${reqId}). Status atual: ${reqStatus}. Você receberá um e-mail em breve.`;
       fb.className = 'feedback ok';
     }
   });
@@ -270,13 +277,13 @@ async function loadMemberCard() {
     if (el) el.textContent = text;
   };
 
-  setElText('dc-name', data.fullName);
-  setElText('dc-company', `${data.companyName} (${data.headcountRange})`);
-  setElText('dc-number', data.cardNumber);
-  setElText('dc-expires', new Date(data.expiresAt).toLocaleDateString('pt-BR'));
+  setElText('dc-name', data.fullName || '');
+  setElText('dc-company', `${data.companyName || ''} (${data.headcountRange || ''})`);
+  setElText('dc-number', data.cardNumber || '');
+  setElText('dc-expires', data.expiresAt ? new Date(data.expiresAt).toLocaleDateString('pt-BR') : '');
   setElText('dc-status', (data.status || '').toUpperCase());
 
-  const verifyUrl = `${window.location.origin}/?qr=${data.qrToken}`;
+  const verifyUrl = `${window.location.origin}/?qr=${encodeURIComponent(data.qrToken || '')}`;
   setElText('dc-token-hint', `Link QR: ${verifyUrl}`);
 
   const qrCanvas = document.getElementById('qr-canvas');
@@ -356,6 +363,7 @@ function renderAdminRequests(requests) {
   ).join('');
 
   requests.forEach((r) => {
+    const safeId = escapeHtml(r.id);
     const div = document.createElement('div');
     div.className = 'row-item';
 
@@ -366,15 +374,15 @@ function renderAdminRequests(requests) {
     const actionsHtml =
       r.status === 'pendente'
         ? `
-          <select id="val-${r.id}">
+          <select id="val-${safeId}">
             <option value="12">Validade 12m</option>
             <option value="6">Validade 6m</option>
           </select>
-          <button class="btn primary-glow small-btn" onclick="approveReq('${r.id}')">Aprovar</button>
-          <select id="rej-reason-${r.id}" style="max-width: 260px;">
+          <button type="button" class="btn primary-glow small-btn" data-action="approve" data-id="${safeId}">Aprovar</button>
+          <select id="rej-reason-${safeId}" style="max-width: 260px;">
             ${reasonOptions}
           </select>
-          <button class="btn ghost small-btn" onclick="rejectReq('${r.id}')">Recusar</button>
+          <button type="button" class="btn ghost small-btn" data-action="reject" data-id="${safeId}">Recusar</button>
         `
         : `<span>Status: <strong>${escapeHtml(r.status)}</strong>${r.rejectionReason ? ` — ${escapeHtml(r.rejectionReason)}` : ''}</span>`;
 
@@ -384,10 +392,21 @@ function renderAdminRequests(requests) {
         <small class="muted">${escapeHtml(r.companyName)} • Porte: ${escapeHtml(r.headcountRange)} • ${escapeHtml(partnerLabel)}</small>
       </div>
       <div class="inline-form">
-        <button class="btn ghost small-btn" onclick="viewProof('${r.id}')">Comprovante</button>
+        <button type="button" class="btn ghost small-btn" data-action="proof" data-id="${safeId}">Comprovante</button>
         ${actionsHtml}
       </div>
     `;
+
+    div.querySelectorAll('button[data-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        const reqId = btn.dataset.id;
+        if (action === 'proof') viewProof(reqId);
+        if (action === 'approve') approveReq(reqId);
+        if (action === 'reject') rejectReq(reqId);
+      });
+    });
+
     container.appendChild(div);
   });
 }
@@ -421,7 +440,7 @@ async function approveReq(id) {
   }
   if (data.devCredentialsNotice) {
     alert(
-      `Aprovado! Carteirinha: ${data.card.cardNumber}\nLogin: ${data.devCredentialsNotice.loginEmail}\nSenha temporária: ${data.devCredentialsNotice.temporaryPassword}`
+      `Aprovado! Carteirinha: ${data.card?.cardNumber || ''}\nLogin: ${data.devCredentialsNotice.loginEmail}\nSenha temporária: ${data.devCredentialsNotice.temporaryPassword}`
     );
   }
   loadAdminOverview();
@@ -469,7 +488,7 @@ if (addCompanyForm) {
       alert(data.error || 'Erro ao cadastrar empresa.');
       return;
     }
-    e.target.reset();
+    e.currentTarget.reset();
     loadAdminOverview();
   });
 }
@@ -487,10 +506,14 @@ function renderAdminCompanies(companies) {
         <strong>${escapeHtml(c.name)}</strong> • Porte: ${escapeHtml(c.headcountRange)} •
         <span>${c.active ? 'Ativa' : 'Suspensa'}</span>
       </div>
-      <button class="btn ghost small-btn" onclick="toggleCompany('${c.id}', ${!c.active})">
+      <button type="button" class="btn ghost small-btn" data-action="toggle-company">
         ${c.active ? 'Suspender' : 'Ativar'}
       </button>
     `;
+    const btn = div.querySelector('button[data-action="toggle-company"]');
+    if (btn) {
+      btn.addEventListener('click', () => toggleCompany(c.id, !c.active));
+    }
     container.appendChild(div);
   });
 }
@@ -523,12 +546,16 @@ function renderAdminCards(cards) {
     div.innerHTML = `
       <div>
         <strong>${escapeHtml(c.cardNumber)}</strong> — ${escapeHtml(c.fullName)} (${escapeHtml(c.companyName)})<br/>
-        <small class="muted">Status: ${escapeHtml(c.status)} • Validade: ${new Date(c.expiresAt).toLocaleDateString('pt-BR')}</small>
+        <small class="muted">Status: ${escapeHtml(c.status)} • Validade: ${escapeHtml(new Date(c.expiresAt).toLocaleDateString('pt-BR'))}</small>
       </div>
-      <button class="btn ghost small-btn" onclick="toggleCardStatus('${c.id}')">
+      <button type="button" class="btn ghost small-btn" data-action="toggle-card">
         ${c.status === 'ativa' ? 'Revogar' : 'Reativar'}
       </button>
     `;
+    const btn = div.querySelector('button[data-action="toggle-card"]');
+    if (btn) {
+      btn.addEventListener('click', () => toggleCardStatus(c.id));
+    }
     container.appendChild(div);
   });
 }

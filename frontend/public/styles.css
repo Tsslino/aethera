@@ -48,7 +48,8 @@ html, body {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 14px 0;
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
 
 .brand-mark {
@@ -448,7 +449,8 @@ select:focus {
   transition: all 0.2s ease;
 }
 
-.file-upload-dropzone:hover {
+.file-upload-dropzone:hover,
+.file-upload-dropzone:focus-within {
   border-color: var(--accent);
   background: rgba(255, 107, 53, 0.04);
 }
@@ -522,6 +524,18 @@ select:focus {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 12px;
+}
+
+.digital-card-top h2 {
+  margin: 4px 0 2px;
+  font-size: 1.35rem;
+}
+
+.digital-card-top p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .tag {
@@ -538,6 +552,7 @@ select:focus {
   padding: 8px 12px;
   border-radius: 10px;
   font-size: 1rem;
+  white-space: nowrap;
 }
 
 .digital-card-meta {
@@ -600,6 +615,8 @@ select:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 16px;
 }
 
@@ -736,6 +753,26 @@ select:focus {
 
 .hidden {
   display: none !important;
+}
+
+@media (max-width: 640px) {
+  .hero-saas h1 {
+    font-size: 1.85rem;
+  }
+
+  .form-card-saas,
+  .card {
+    padding: 20px;
+  }
+
+  .digital-card-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .inline-form input,
+  .inline-form select {
+    max-width: 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

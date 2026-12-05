@@ -5,11 +5,11 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/dist/server.js"
+      "destination": "/api/index.js"
     },
     {
-      "source": "/(.*)",
-      "destination": "/dist/server.js"
+      "source": "/((?!api/|.*\\.(?:css|js|map|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|eot|json|txt|pdf)$).*)",
+      "destination": "/api/index.js"
     }
   ]
 }
